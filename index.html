@@ -389,11 +389,21 @@ window.addEventListener("error", function(e){
 
     <section class="painel" id="painel-documento" style="display:none;">
       <h2><span class="num">4</span>Documento pretendido</h2>
-      <p class="sub">Selecione o tipo de licença, autorização ou registro. As opções disponíveis dependem da letra de porte apurada (Anexo B).</p>
+      <p class="sub">Selecione o tipo de licença, autorização ou registro. As opções disponíveis dependem da letra de porte apurada (Anexo B). Para pedir a renovação (prorrogação) de uma Licença de Instalação já emitida, selecione "Licença de Instalação (LI)" normalmente: a opção de renovação aparece assim que você escolher LI, logo abaixo.</p>
       <div class="campo">
         <label for="tipoDocumento">Tipo de documento <span id="sugestaoDoc"></span></label>
         <select id="tipoDocumento"></select>
       </div>
+
+      <fieldset id="fieldsetProrrogacao" style="display:none;margin-top:16px;">
+        <legend>Prorrogação / renovação de LI (NE 11)</legend>
+        <div class="checkbox-linha">
+          <input type="checkbox" id="prorrogacaoLI">
+          <label for="prorrogacaoLI" class="txt" style="margin:0;font-weight:400;">Trata-se de prorrogação (o processo que a SUDEMA também chama de renovação) da Licença de Instalação
+            <span class="peq">Desconto de 50% sobre o valor da LI, conforme Nota Explicativa 11. É o mesmo procedimento listado no Manual de Licenciamento como "Renovação de Licença de Instalação".</span>
+          </label>
+        </div>
+      </fieldset>
     </section>
 
     <section class="painel" id="painel-ajustes" style="display:none;">
@@ -423,16 +433,6 @@ window.addEventListener("error", function(e){
             <input type="number" id="qtdPublicacao" min="0" step="1" value="2">
           </div>
           <p class="ajuda">Na prática, a SUDEMA costuma exigir duas publicações no mesmo processo — por isso já deixamos 2 pré-selecionadas. Confirme a exigência exata do seu caso antes de fechar a conta.</p>
-        </div>
-      </fieldset>
-
-      <fieldset id="fieldsetProrrogacao" style="display:none;">
-        <legend>Prorrogação / renovação de LI (NE 11)</legend>
-        <div class="checkbox-linha">
-          <input type="checkbox" id="prorrogacaoLI">
-          <label for="prorrogacaoLI" class="txt" style="margin:0;font-weight:400;">Trata-se de prorrogação (o processo que a SUDEMA também chama de renovação) da Licença de Instalação
-            <span class="peq">Desconto de 50% sobre o valor da LI, conforme Nota Explicativa 11. É o mesmo procedimento listado no Manual de Licenciamento como "Renovação de Licença de Instalação".</span>
-          </label>
         </div>
       </fieldset>
 
