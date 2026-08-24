@@ -427,11 +427,11 @@ window.addEventListener("error", function(e){
       </fieldset>
 
       <fieldset id="fieldsetProrrogacao" style="display:none;">
-        <legend>Prorrogação de LI (NE 11)</legend>
+        <legend>Prorrogação / renovação de LI (NE 11)</legend>
         <div class="checkbox-linha">
           <input type="checkbox" id="prorrogacaoLI">
-          <label for="prorrogacaoLI" class="txt" style="margin:0;font-weight:400;">Trata-se de prorrogação da Licença de Instalação
-            <span class="peq">Desconto de 50% sobre o valor da LI, conforme Nota Explicativa 11.</span>
+          <label for="prorrogacaoLI" class="txt" style="margin:0;font-weight:400;">Trata-se de prorrogação (o processo que a SUDEMA também chama de renovação) da Licença de Instalação
+            <span class="peq">Desconto de 50% sobre o valor da LI, conforme Nota Explicativa 11. É o mesmo procedimento listado no Manual de Licenciamento como "Renovação de Licença de Instalação".</span>
           </label>
         </div>
       </fieldset>
@@ -546,7 +546,7 @@ window.addEventListener("error", function(e){
     <div class="corpo">
       <p>A NA-101 classifica cada atividade em um porte (Micro, Pequeno, Médio, Grande ou Extraordinário) e, para as atividades com critério específico, cruza esse porte com o potencial poluidor por ar, água e solo — prevalecendo sempre a classificação mais severa entre os três meios. O resultado é uma letra de A a R (Anexo B), que corresponde a um valor em UFRPB para cada tipo de licença, autorização ou registro.</p>
       <p>Para as atividades sem critério numérico próprio (a maior parte da norma), o porte é definido pelos Critérios Bases do Anexo A — área do empreendimento, faturamento anual e número de funcionários — adotando-se o porte mais recorrente entre os três indicadores ou, na ausência de recorrência, o indicador intermediário (Nota Explicativa 10).</p>
-      <p>Sobre o valor-base incidem os ajustes do Anexo L: acréscimo por deslocamento conforme a distância até a sede da SUDEMA, custo de publicação, descontos por prorrogação de Licença de Instalação ou por habitação de interesse social, e as regras de unificação de procedimentos (LP+LI, ou LP+LI+LO com acréscimo de 10%, também aplicável à Licença de Operação Corretiva).</p>
+      <p>Sobre o valor-base incidem os ajustes do Anexo L: acréscimo por deslocamento conforme a distância até a sede da SUDEMA, custo de publicação, descontos por prorrogação (renovação) de Licença de Instalação ou por habitação de interesse social, e as regras de unificação de procedimentos (LP+LI, ou LP+LI+LO com acréscimo de 10%, também aplicável à Licença de Operação Corretiva).</p>
     </div>
   </details>
 
@@ -1026,7 +1026,7 @@ function calcular(){
   }
   if(prorrogacao){
     const desconto = custosAnalise*0.5;
-    linhas.push(["Desconto — prorrogação de LI (50%)", -desconto]);
+    linhas.push(["Desconto — prorrogação/renovação de LI (50%)", -desconto]);
     custosAnalise -= desconto;
   }
 
