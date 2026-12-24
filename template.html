@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Taxas SUDEMA</title>
+<meta name="description" content="Estimativa dos custos de licenciamento ambiental (taxas) da SUDEMA, com base na NA-101 (5ª edição). Ferramenta gratuita e independente, desenvolvida pela N Mapas.">
+<meta property="og:title" content="Simulador de Taxas da SUDEMA">
+<meta property="og:description" content="Estimativa dos custos de licenciamento ambiental (taxas) da SUDEMA, com base na NA-101 (5ª edição).">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nmapas.github.io/simulador-taxas-sudema/">
+<meta name="theme-color" content="#001133">
+<link rel="canonical" href="https://nmapas.github.io/simulador-taxas-sudema/">
+<style>
+:root{
+  --bg:#f9f9f9;
+  --superficie:#ffffff;
+  --superficie-2:#eef1f6;
+  --borda:#dde3ec;
+  --tinta:#101b2d;
+  --tinta-suave:#57647a;
+  --acento:#1b3b6e;
+  --acento-forte:#001133;
+  --acento-contraste:#ffffff;
+  --ocre:#a9762e;
+  --ocre-fundo:#f6ecdc;
+  --bom:#1c7a4d;
+  --bom-fundo:#e3f5e9;
+  --atencao:#a06a00;
+  --atencao-fundo:#fdf1da;
+  --risco:#9c3b3b;
+  --risco-fundo:#fbe9e9;
+  --sombra: 0 2px 10px rgba(0,17,51,0.10);
+  --raio: 10px;
+  /* marca N Mapas: dourado é sempre o mesmo par bg/texto, independente do tema */
+  --dourado:#f0b641;
+  --dourado-contraste:#001133;
+  --marinho-marca:#001133;
+  /* fontes do próprio aparelho: a página abre mais rápido e não consulta o Google */
+  --fonte-titulo:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fonte-corpo:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1830;
+    --superficie:#12233f;
+    --superficie-2:#182b4c;
+    --borda:#2a3d63;
+    --tinta:#f2f5fa;
+    --tinta-suave:#a6b3cb;
+    --acento:#f0b641;
+    --acento-forte:#1b3b6e;
+    --acento-contraste:#0a1830;
+    --ocre:#d9a256;
+    --ocre-fundo:#332a18;
+    --bom:#57b98a;
+    --bom-fundo:#1c3327;
+    --atencao:#d9a256;
+    --atencao-fundo:#3a2f1a;
+    --risco:#e08585;
+    --risco-fundo:#3a1f1f;
+    --sombra: 0 2px 14px rgba(0,0,0,0.45);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1830;
+  --superficie:#12233f;
+  --superficie-2:#182b4c;
+  --borda:#2a3d63;
+  --tinta:#f2f5fa;
+  --tinta-suave:#a6b3cb;
+  --acento:#f0b641;
+  --acento-forte:#1b3b6e;
+  --acento-contraste:#0a1830;
+  --ocre:#d9a256;
+  --ocre-fundo:#332a18;
+  --bom:#57b98a;
+  --bom-fundo:#1c3327;
+  --atencao:#d9a256;
+  --atencao-fundo:#3a2f1a;
+  --risco:#e08585;
+  --risco-fundo:#3a1f1f;
+  --sombra: 0 2px 14px rgba(0,0,0,0.45);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--tinta);
+  font-family:var(--fonte-corpo);
+  line-height:1.5;
+  font-size:16px;
+}
+.mono{font-family:var(--fonte-corpo);font-variant-numeric:tabular-nums;}
+a{color:var(--acento-forte);}
+:root:not([data-theme="light"]) a{color:var(--acento);}
+.wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+
+header.topo{
+  border-bottom:1px solid var(--borda);
+  padding-bottom:24px;
+  margin-bottom:28px;
+}
+header.topo .kicker{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--fonte-titulo);
+  font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--acento);font-weight:700;
+  background:var(--superficie-2);
+  border:1px solid var(--borda);
+  border-radius:100px;padding:4px 12px;
+  margin-bottom:14px;
+}
+header.topo h1{
+  font-family:var(--fonte-titulo);
+  font-weight:800;
+  font-size:clamp(26px,4vw,34px);
+  margin:0 0 10px 0;
+  text-wrap:balance;
+  letter-spacing:-0.01em;
+}
+header.topo p.lead{
+  color:var(--tinta-suave);
+  font-size:16px;max-width:640px;margin:0;
+}
+.aviso{
+  background:var(--superficie-2);
+  border:1px solid var(--borda);
+  border-left:3px solid var(--ocre);
+  border-radius:8px;
+  padding:14px 16px;
+  font-size:14px;
+  color:var(--tinta-suave);
+  margin-top:18px;
+}
+.aviso strong{color:var(--tinta);}
+section.painel{
+  background:var(--superficie);
+  border:1px solid var(--borda);
+  border-radius:var(--raio);
+  box-shadow:var(--sombra);
+  padding:24px;
+  margin-bottom:20px;
+}
+section.painel h2{
+  font-family:var(--fonte-titulo);
+  font-weight:700;
+  font-size:15px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--acento);
+  margin:0 0 4px 0;
+  display:flex;align-items:center;gap:8px;
+}
+section.painel h2 .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--acento);color:var(--acento-contraste);
+  font-size:12px;font-weight:700;
+}
+section.painel .sub{color:var(--tinta-suave);font-size:13.5px;margin:0 0 18px 0;}
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+.tab-btn{
+  border:1px solid var(--borda);
+  background:var(--superficie-2);
+  color:var(--tinta-suave);
+  padding:9px 16px;border-radius:100px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  font-family:var(--fonte-titulo);
+}
+.tab-btn.ativo{
+  background:var(--dourado);color:var(--dourado-contraste);border-color:var(--dourado);font-weight:700;
+}
+.tabpane{display:none;}
+.tabpane.ativo{display:block;}
+
+label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--tinta);}
+.campo{margin-bottom:18px;}
+.ajuda{font-size:12.5px;color:var(--tinta-suave);margin-top:5px;}
+input[type=text],input[type=number],select{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid var(--borda);
+  border-radius:8px;
+  background:var(--bg);
+  color:var(--tinta);
+  font-family:inherit;
+  font-size:16px;
+}
+input:focus,select:focus,button:focus,.combo-input:focus{
+  outline:2px solid var(--acento);outline-offset:1px;
+}
+.linha{display:flex;gap:14px;flex-wrap:wrap;}
+.linha>.campo{flex:1;min-width:180px;}
+.unidade-toggle{display:inline-flex;border:1px solid var(--borda);border-radius:8px;overflow:hidden;margin-left:8px;vertical-align:middle;}
+.unidade-toggle button{
+  border:none;background:var(--superficie-2);color:var(--tinta-suave);
+  padding:6px 10px;font-size:12.5px;font-family:inherit;cursor:pointer;font-weight:600;
+}
+.unidade-toggle button.ativo{background:var(--dourado);color:var(--dourado-contraste);}
+input[type=checkbox],input[type=radio]{accent-color:var(--dourado);}
+
+/* combobox de atividades */
+.combo{position:relative;}
+.combo-input{width:100%;padding:12px 14px;border:1px solid var(--borda);border-radius:8px;background:var(--bg);color:var(--tinta);font-family:inherit;font-size:16px;}
+.combo-lista{
+  position:absolute;left:0;right:0;top:calc(100% + 4px);
+  background:var(--superficie);
+  border:1px solid var(--borda);
+  border-radius:8px;
+  box-shadow:var(--sombra);
+  max-height:min(340px, 60vh);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  z-index:20;display:none;
+}
+.combo-lista.aberta{display:block;}
+.combo-grupo{
+  font-family:var(--fonte-titulo);font-weight:700;
+  font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--tinta-suave);
+  padding:9px 14px 5px;
+  background:var(--superficie-2);
+  position:sticky;top:0;
+}
+.combo-item{padding:9px 14px;cursor:pointer;font-size:14.5px;display:flex;justify-content:space-between;gap:10px;}
+.combo-item .cod{color:var(--tinta-suave);font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap;}
+.combo-item:hover,.combo-item.destaque{background:var(--superficie-2);}
+.combo-vazio{padding:14px;color:var(--tinta-suave);font-size:14px;}
+
+.atividade-card{
+  background:var(--superficie-2);
+  border:1px solid var(--borda);
+  border-radius:8px;
+  padding:14px 16px;
+  margin:14px 0 20px;
+  display:flex;justify-content:space-between;gap:12px;align-items:flex-start;
+}
+.atividade-card .nome{font-family:var(--fonte-titulo);font-weight:700;font-size:15px;margin-bottom:3px;}
+.atividade-card .meta{font-size:12.5px;color:var(--tinta-suave);}
+.atividade-card .meta .cod{font-variant-numeric:tabular-nums;}
+.botao-trocar{
+  border:1px solid var(--borda);background:var(--superficie);color:var(--tinta);
+  padding:6px 12px;border-radius:100px;font-size:12.5px;font-family:var(--fonte-titulo);font-weight:600;cursor:pointer;white-space:nowrap;
+}
+
+table.faixas{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px;}
+table.faixas th,table.faixas td{
+  text-align:left;padding:7px 10px;border-bottom:1px solid var(--borda);
+}
+table.faixas th{font-family:var(--fonte-titulo);color:var(--tinta-suave);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em;}
+table.faixas tr.atual{background:var(--ocre-fundo);}
+table.faixas tr.atual td:first-child{border-left:3px solid var(--dourado);}
+table.faixas td.letra{font-family:var(--fonte-titulo);font-weight:800;}
+.overflow-x{overflow-x:auto;}
+
+.checkbox-linha{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;}
+.checkbox-linha input{margin-top:3px;width:16px;height:16px;flex-shrink:0;}
+.checkbox-linha .txt{font-size:14.5px;}
+.checkbox-linha .txt .peq{display:block;font-size:12.5px;color:var(--tinta-suave);margin-top:2px;}
+
+fieldset{border:1px solid var(--borda);border-radius:8px;padding:12px 14px;margin:0 0 18px 0;}
+fieldset legend{font-size:13px;font-weight:600;padding:0 6px;}
+.radios{display:flex;flex-direction:column;gap:8px;}
+.radios label{display:flex;align-items:center;gap:8px;font-weight:400;font-size:14.5px;margin:0;}
+.radios input{width:16px;height:16px;}
+
+.resultado{
+  background:var(--acento-forte);
+  color:#fff;
+  border-radius:var(--raio);
+  padding:26px;
+}
+:root:not([data-theme="light"]) .resultado{background:linear-gradient(160deg,#182b4c,#0f1f38);}
+:root[data-theme="dark"] .resultado{background:linear-gradient(160deg,#182b4c,#0f1f38);}
+.resultado h2{color:#fff;opacity:.85;}
+.resultado .total-ufrpb{font-family:var(--fonte-titulo);font-size:34px;font-weight:800;color:var(--dourado);margin:6px 0 2px;font-variant-numeric:tabular-nums;}
+.resultado .total-reais{font-size:16px;opacity:.9;margin-bottom:18px;}
+.detalhe{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;}
+.detalhe td{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.15);}
+.detalhe td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.detalhe tr.subtotal td{font-weight:700;border-bottom:none;padding-top:10px;}
+.detalhe tr.desconto td{color:#c9e8d4;}
+.estado-vazio{color:var(--tinta-suave);font-size:14.5px;padding:20px 0;text-align:center;}
+
+details.ref{border:1px solid var(--borda);border-radius:8px;margin-bottom:12px;background:var(--superficie);}
+details.ref summary{padding:14px 16px;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;}
+details.ref summary::-webkit-details-marker{display:none;}
+details.ref summary::after{content:"+";color:var(--acento);font-size:20px;font-weight:400;}
+details.ref[open] summary::after{content:"–";}
+details.ref .corpo{padding:0 16px 18px;font-size:14px;color:var(--tinta-suave);}
+details.ref .corpo table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;}
+details.ref .corpo table th,details.ref .corpo table td{padding:6px 8px;border-bottom:1px solid var(--borda);text-align:left;}
+details.ref .corpo table th{color:var(--tinta-suave);font-weight:600;}
+.chip-lab{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--borda);font-size:13.5px;}
+.chip-lab:last-child{border-bottom:none;}
+.chip-lab .preco{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--tinta-suave);white-space:nowrap;}
+.grupo-lab h4{font-family:var(--fonte-titulo);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--acento);margin:16px 0 4px;}
+
+footer.rodape{
+  margin-top:44px;
+  background:var(--marinho-marca);
+  color:#dbe3f0;
+  border-radius:var(--raio);
+  padding:18px 22px;
+  font-size:13px;
+  display:flex;flex-direction:column;gap:10px;
+}
+footer.rodape .rodape-linha{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+footer.rodape .rodape-docs{gap:6px 10px;}
+footer.rodape .rodape-linha+.rodape-linha{padding-top:10px;border-top:1px solid rgba(255,255,255,.15);}
+footer.rodape a:link,footer.rodape a:visited{font-weight:700;color:var(--dourado);text-decoration:none;}
+footer.rodape a:hover{text-decoration:underline;}
+.badge-sugestao{
+  display:inline-block;font-size:11.5px;background:var(--ocre-fundo);color:var(--ocre);
+  border-radius:100px;padding:2px 9px;margin-left:8px;font-weight:600;vertical-align:middle;
+}
+.btn-secundario{
+  border:1px solid var(--borda);background:var(--superficie-2);color:var(--tinta);
+  padding:9px 14px;border-radius:8px;font-size:13.5px;font-family:var(--fonte-titulo);cursor:pointer;font-weight:600;
+}
+/* avisos dentro dos painéis */
+.alerta{border-radius:8px;padding:12px 14px;font-size:13.5px;margin:12px 0;border:1px solid var(--borda);border-left:3px solid var(--atencao);background:var(--atencao-fundo);color:var(--tinta);}
+.alerta.info{border-left-color:var(--acento);background:var(--superficie-2);}
+.alerta.risco{border-left-color:var(--risco);background:var(--risco-fundo);}
+.alerta.bom{border-left-color:var(--bom);background:var(--bom-fundo);}
+.alerta p{margin:0 0 6px;}
+.alerta p:last-child{margin-bottom:0;}
+.resultado .alerta{color:var(--tinta);}
+.combo-item .nome-item{display:flex;flex-direction:column;}
+.combo-item .nome-item small{color:var(--tinta-suave);font-size:12px;}
+.combo-rodape{padding:9px 14px;font-size:12.5px;color:var(--tinta-suave);border-top:1px solid var(--borda);}
+.radios label .desc{display:block;font-size:12.5px;color:var(--tinta-suave);}
+.radios label{align-items:flex-start;}
+.radios input{margin-top:3px;flex-shrink:0;}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
+.resultado .btn-secundario{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);}
+.resultado .resumo{font-size:13.5px;opacity:.9;margin:0 0 4px;}
+.valor-grande{font-weight:700;font-size:18px;margin:10px 0 0;}
+.selo{display:inline-block;font-size:12px;border:1px solid rgba(255,255,255,.3);border-radius:100px;padding:2px 10px;}
+.erro-campo{color:var(--risco);font-size:12.5px;margin-top:5px;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@media (max-width:600px){
+  .wrap{padding:22px 14px 60px;}
+  section.painel{padding:18px;}
+  .resultado{padding:20px;}
+}
+@media print{
+  body{background:#fff;color:#000;font-size:12px;}
+  .tabs,.combo,.botao-trocar,.acoes,#painel-adicionais,details.ref,#painel-ufrpb .ajuda,.nao-imprime{display:none !important;}
+  section.painel{box-shadow:none;border:1px solid #999;break-inside:avoid;}
+  .resultado,:root[data-theme="dark"] .resultado,:root:not([data-theme="light"]) .resultado{background:#fff !important;color:#000 !important;border:2px solid #000;}
+  .resultado h2,.resultado .total-ufrpb{color:#000 !important;}
+  .detalhe td{border-bottom-color:#ccc;}
+  .detalhe tr.desconto td{color:#000;}
+  footer.rodape{background:#fff;color:#000;border:1px solid #999;}
+  footer.rodape a:link,footer.rodape a:visited{color:#000;}
+}
+</style>
+</head>
+<body>
+<script>
+/* Aviso de erro registrado antes de tudo: se o script principal falhar
+   num navegador específico, a página mostra o problema em vez de parecer
+   vazia sem explicação. */
+window.addEventListener("error", function(e){
+  var id = "erro-fatal-simulador";
+  if(document.getElementById(id)) return;
+  var div = document.createElement("div");
+  div.id = id;
+  div.setAttribute("role","alert");
+  div.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#9c3b3b;color:#fff;padding:14px 16px;border-radius:8px;font-family:system-ui,sans-serif;font-size:13.5px;box-shadow:0 4px 20px rgba(0,0,0,.3);";
+  div.textContent = "Este simulador encontrou um erro e alguns itens podem não funcionar neste navegador. Tente recarregar a página ou abrir em outro navegador. Detalhe técnico: " + (e && e.message ? e.message : "erro desconhecido");
+  document.body.appendChild(div);
+});
+</script>
+<div class="wrap">
+
+<header class="topo">
+  <span class="kicker">Paraíba · SUDEMA</span>
+  <h1>Simulador de Taxas da SUDEMA</h1>
+  <p class="lead">Estimativa dos custos de análise (taxas) previstos na Norma Administrativa NA-101, 5ª edição (SUDEMA/COPAM), para os procedimentos de licenciamento, autorização e registro conduzidos pela SUDEMA.</p>
+  <div class="aviso">
+    <strong>Uso estimativo.</strong> Esta ferramenta é independente e não substitui a análise oficial da SUDEMA. Os valores seguem o texto da NA-101 (5ª edição, versão em PDF de 13/04/2026). O enquadramento definitivo da atividade, o porte e a taxa devida são sempre definidos pela SUDEMA durante o processo.
+  </div>
+</header>
+
+<main>
+
+  <section class="painel" id="painel-ufrpb">
+    <h2><span class="num">1</span>Valor da UFRPB</h2>
+    <p class="sub">A norma expressa todos os custos em UFRPB (Unidade Fiscal de Referência da Paraíba). A SEFAZ-PB corrige esse valor todo mês. O simulador já preenche o valor do mês atual pela tabela de portarias; se você tiver um valor mais recente, digite por cima.</p>
+    <div class="campo" style="max-width:320px;">
+      <label for="ufrpbValor">Valor de 1 UFRPB (R$)</label>
+      <input type="text" inputmode="decimal" id="ufrpbValor" autocomplete="off" placeholder="ex.: 74,61" aria-describedby="ufrpbAjuda">
+      <p class="ajuda" id="ufrpbAjuda"></p>
+      <p class="erro-campo" id="ufrpbErro" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Tipo de cálculo">
+    <button class="tab-btn ativo" role="tab" id="aba-licenciamento" aria-selected="true" aria-controls="tab-licenciamento" data-tab="licenciamento">Licenciamento de atividade</button>
+    <button class="tab-btn" role="tab" id="aba-outras" aria-selected="false" aria-controls="tab-outras" data-tab="outras" tabindex="-1">Outras taxas administrativas</button>
+  </div>
+
+  <div class="tabpane ativo" id="tab-licenciamento" role="tabpanel" aria-labelledby="aba-licenciamento">
+
+    <section class="painel">
+      <h2><span class="num">2</span>Atividade ou empreendimento</h2>
+      <p class="sub">Busque pelo nome ou pelo código da atividade (Anexos C a J da NA-101). Pode digitar o código com ou sem pontos, e as palavras em qualquer ordem.</p>
+      <div class="combo" id="comboAtividade">
+        <label for="buscaAtividade" class="sr-only">Buscar atividade</label>
+        <input type="text" class="combo-input" id="buscaAtividade" placeholder="Ex.: condomínio, avicultura, 56.17.477" autocomplete="off"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="listaAtividade">
+        <div class="combo-lista" id="listaAtividade" role="listbox" aria-label="Atividades encontradas"></div>
+      </div>
+      <p class="sr-only" id="buscaStatus" aria-live="polite"></p>
+      <div id="atividadeSelecionadaWrap"></div>
+    </section>
+
+    <section class="painel" id="painel-porte" hidden>
+      <h2><span class="num">3</span>Porte do empreendimento</h2>
+      <p class="sub">O <strong>porte</strong> é a classificação de tamanho que a norma dá ao empreendimento (Micro, Pequeno, Médio, Grande ou Extraordinário). É o que mais pesa no valor: quanto maior o porte, maior o custo. Preencha os dados abaixo e o simulador encontra o porte sozinho.</p>
+      <p class="sub" id="porteSub"></p>
+      <div id="porteCampos"></div>
+      <div id="porteAviso"></div>
+      <div id="porteFaixasTabela"></div>
+    </section>
+
+    <section class="painel" id="painel-documento" hidden>
+      <h2><span class="num">4</span>Documento pretendido</h2>
+      <p class="sub">Escolha o tipo de licença, autorização ou registro. As opções dependem do porte encontrado (letra do Anexo B ou fórmula da atividade). Para renovar uma Licença de Instalação, escolha LI e marque a opção de renovação que aparece logo abaixo. Para renovar uma Licença de Operação, escolha LO: o valor é o mesmo de uma LO nova.</p>
+      <div class="campo">
+        <label for="tipoDocumento">Tipo de documento <span id="sugestaoDoc"></span></label>
+        <select id="tipoDocumento"></select>
+      </div>
+      <div id="documentoAviso"></div>
+
+      <fieldset id="fieldsetProrrogacao" hidden style="margin-top:16px;">
+        <legend>Prorrogação ou renovação de LI (Nota Explicativa 11)</legend>
+        <div class="checkbox-linha">
+          <input type="checkbox" id="prorrogacaoLI">
+          <label for="prorrogacaoLI" class="txt" style="margin:0;font-weight:400;">É prorrogação (a SUDEMA também chama de renovação) de uma Licença de Instalação já emitida
+            <span class="peq">Desconto de 50% sobre o valor da LI. O Manual de Licenciamento lista esse procedimento como "Renovação de Licença de Instalação".</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <details class="ref" style="margin-top:6px;">
+        <summary>E a Licença Ambiental Especial (LAE)?</summary>
+        <div class="corpo">
+          <p>A LAE foi criada pela Lei Federal nº 15.190/2025 (Lei Geral do Licenciamento Ambiental). A NA-101 cita a LAE e diz que a SUDEMA tem até 12 meses para analisá-la, mas não traz o valor da taxa. Por isso o simulador não calcula a LAE. Consulte a SUDEMA antes de protocolar.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="painel" id="painel-ajustes" hidden>
+      <h2><span class="num">5</span>Ajustes previstos no Anexo L</h2>
+
+      <fieldset>
+        <legend>Deslocamento (item 1)</legend>
+        <div class="radios" id="radiosDistancia"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Publicação (item 3)</legend>
+        <div class="checkbox-linha">
+          <input type="checkbox" id="incluirPublicacao" checked>
+          <label for="incluirPublicacao" class="txt" style="margin:0;font-weight:400;">Incluir o custo de publicação (Diário Oficial, site e quadro de avisos da SUDEMA)
+            <span class="peq" id="publicacaoValorTxt"></span>
+          </label>
+        </div>
+        <div class="campo" id="wrapQtdPublicacao">
+          <div style="max-width:160px;">
+            <label for="qtdPublicacao">Nº de publicações</label>
+            <input type="text" inputmode="numeric" id="qtdPublicacao" autocomplete="off">
+          </div>
+          <p class="ajuda">Na prática, a SUDEMA costuma exigir duas publicações por processo, por isso o campo já vem com 2. Confirme a exigência do seu caso.</p>
+        </div>
+      </fieldset>
+
+      <fieldset id="fieldsetHabitacao" hidden>
+        <legend>Habitação de interesse social (item 6)</legend>
+        <div class="checkbox-linha">
+          <input type="checkbox" id="habitacaoSocial">
+          <label for="habitacaoSocial" class="txt" style="margin:0;font-weight:400;">Empreendimento habitacional de interesse social financiado por programa social de habitação do governo
+            <span class="peq">Desconto de 50% sobre os custos de análise, em todas as fases do licenciamento.</span>
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="painel resultado" id="painel-resultado" hidden aria-labelledby="tituloResultado">
+      <h2 id="tituloResultado" style="color:#fff;"><span class="num" style="background:#fff;color:var(--acento-forte);">6</span>Resultado</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="resumo" id="resumoResultado"></p>
+        <div class="total-ufrpb" id="totalUfrpb"></div>
+        <div class="total-reais" id="totalReais"></div>
+      </div>
+      <table class="detalhe" id="tabelaDetalhe"></table>
+      <div id="resultadoAvisos"></div>
+      <div class="acoes">
+        <button type="button" class="btn-secundario" id="btnCopiarResumo">Copiar resumo</button>
+        <button type="button" class="btn-secundario" id="btnCopiarLink">Copiar link desta simulação</button>
+        <button type="button" class="btn-secundario" id="btnImprimir">Imprimir ou salvar em PDF</button>
+      </div>
+      <p class="resumo" id="acoesStatus" aria-live="polite" style="margin-top:8px;"></p>
+    </section>
+
+    <section class="painel" id="painel-eiarima" hidden>
+      <h2>EIA/RIMA (Anexo L, item 7)</h2>
+      <p class="sub">Neste porte a norma exige Estudo Prévio de Impacto Ambiental e Relatório de Impacto Ambiental (EIA/RIMA). A análise do estudo tem cobrança própria, somada à da licença.</p>
+      <div class="linha">
+        <div class="campo"><label for="eiaD">Distância até a sede da SUDEMA (km)</label><input type="text" inputmode="decimal" id="eiaD" autocomplete="off"></div>
+        <div class="campo"><label for="eiaNV">Nº de veículos</label><input type="text" inputmode="numeric" id="eiaNV" value="1" autocomplete="off"></div>
+      </div>
+      <div class="linha">
+        <div class="campo"><label for="eiaNT">Nº de técnicos</label><input type="text" inputmode="numeric" id="eiaNT" value="1" autocomplete="off"></div>
+        <div class="campo"><label for="eiaTHT">Total de horas técnicas (mínimo 100)</label><input type="text" inputmode="numeric" id="eiaTHT" value="100" autocomplete="off"></div>
+      </div>
+      <div id="eiaRimaResultado" aria-live="polite"></div>
+      <p class="ajuda">A norma escreve V = [(D × FCQ × P1 × NV) + (NT × THT × FCHT) × P2], com FCQ 0,0155, P1 2, FCHT 1,5 e P2 1,5. Pela ordem das operações, o P2 multiplica só a parte técnica (horas dos técnicos), e não o deslocamento.</p>
+    </section>
+
+    <details class="ref" id="painel-adicionais">
+      <summary>Serviços adicionais previstos na norma (uso pouco frequente)</summary>
+      <div class="corpo">
+        <p>Custos de controle e monitoramento ambiental (item 9) e de análises de laboratório (item 10). Pela Nota Explicativa 17, esses custos só são cobrados quando o serviço fica fora do processo de licenciamento. Se a análise faz parte do próprio processo, não há cobrança extra.</p>
+
+        <div class="campo">
+          <label for="servicoMonitoramento">Serviço de controle ou monitoramento</label>
+          <select id="servicoMonitoramento">
+            <option value="">Nenhum</option>
+          </select>
+        </div>
+        <div id="monitoramentoExtra"></div>
+        <div id="monitoramentoResultado" aria-live="polite"></div>
+
+        <details class="ref" style="margin-top:18px;">
+          <summary>Serviços de laboratório (item 10)</summary>
+          <div class="corpo">
+            <p>Marque os parâmetros analisados para somar o custo estimado (valores em UFRPB).</p>
+            <div id="laboratorioLista"></div>
+            <div id="laboratorioTotal" style="margin-top:10px;font-weight:700;" aria-live="polite"></div>
+          </div>
+        </details>
+      </div>
+    </details>
+
+  </div>
+
+  <div class="tabpane" id="tab-outras" role="tabpanel" aria-labelledby="aba-outras">
+
+    <section class="painel">
+      <h2>Alteração de razão social (item 2)</h2>
+      <p class="sub">Valor fixo conforme o porte do empreendimento já licenciado.</p>
+      <div class="campo" style="max-width:320px;">
+        <label for="porteRazaoSocial">Porte</label>
+        <select id="porteRazaoSocial"></select>
+      </div>
+      <div id="resultadoRazaoSocial" aria-live="polite"></div>
+    </section>
+
+    <section class="painel">
+      <h2>Certidão, declaração ou 2ª via de licença (item 4)</h2>
+      <p class="sub">Valor fixo.</p>
+      <div id="resultadoCertidao"></div>
+    </section>
+
+    <section class="painel">
+      <h2>Regularização ambiental de imóveis rurais (item 8)</h2>
+      <p class="sub">Serviços ligados à reserva legal registrada no SiCAR (Sistema de Cadastro Ambiental Rural), calculados pela área do imóvel.</p>
+      <div class="campo">
+        <label for="tipoRegularizacao">Serviço</label>
+        <select id="tipoRegularizacao">
+          <option value="relocacao">Relocação, readequação ou retificação de reserva legal</option>
+          <option value="cancelamento">Cancelamento de Cadastro Ambiental Rural (CAR)</option>
+          <option value="prada">PRADA (plano de recuperação de área degradada) ou Termo de Compromisso Ambiental (TCA)</option>
+          <option value="cra">Compensação de reserva legal por Cota de Reserva Ambiental (CRA)</option>
+        </select>
+      </div>
+      <div class="linha">
+        <div class="campo">
+          <label for="areaRural">Área do imóvel (ha)</label>
+          <input type="text" inputmode="decimal" id="areaRural" autocomplete="off">
+        </div>
+        <div class="campo" id="wrapFamiliar">
+          <label for="agricultorFamiliar" style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:6px;">
+            <input type="checkbox" id="agricultorFamiliar" style="width:16px;height:16px;margin:0;">
+            Agricultor familiar (Lei nº 11.326/2006) com área abaixo de 50 ha
+          </label>
+        </div>
+      </div>
+      <div id="resultadoRural" aria-live="polite"></div>
+    </section>
+
+  </div>
+
+  <details class="ref">
+    <summary>Como o cálculo é feito</summary>
+    <div class="corpo">
+      <p><strong>Atividades com critério próprio (Anexos C a J).</strong> A norma dá faixas de tamanho para cada atividade (área, número de animais, capacidade etc.). A faixa define o porte e uma letra de A a R. A letra aponta, no Anexo B, o valor em UFRPB de cada tipo de licença. Em regra, cada faixa vai de "acima do mínimo" até "o máximo, inclusive". Nas tabelas de mineração, a norma escreve "&lt;50", "50 &lt;100" e "≥200": ali o mínimo entra na faixa e o máximo fica para a faixa seguinte.</p>
+      <p><strong>Mineração de grande área.</strong> Em várias atividades de lavra, a última faixa não tem letra e usa fórmula: o valor é um coeficiente multiplicado pela área em hectares (por exemplo, LP = 0,15 × UFRPB × ha). O simulador aplica a fórmula sozinho.</p>
+      <p><strong>Atividades sem critério próprio.</strong> O porte vem dos Critérios Base do Anexo A: área ocupada, faturamento anual e número de funcionários. Vale o porte que se repete em pelo menos dois critérios; se os três forem diferentes, vale o do meio (Nota Explicativa 10). A tabela do Anexo A tem pequenos vãos (por exemplo, faturamento entre 7.500 e 7.501 UFRPB). O simulador usa só o limite máximo de cada porte, e assim esses valores caem no porte menor.</p>
+      <p><strong>Ajustes do Anexo L.</strong> Sobre o valor-base entram, nesta ordem: acréscimo por deslocamento (15%, 25% ou 35%, conforme a distância), desconto de habitação de interesse social (50%), desconto de prorrogação de LI (50%) e, por fim, o custo de publicação (1,5 UFRPB por publicação). Na unificação, LP+LI é a soma das duas; LP+LI+LO e a Licença de Operação Corretiva (LOC) somam as três e acrescentam 10%.</p>
+      <p><strong>Casos especiais.</strong> Em atividades agropecuárias com várias criações no mesmo imóvel, vale o enquadramento de maior potencial poluidor (Nota Explicativa 01). Agricultores de baixa renda, da agricultura familiar, do INCRA e do PRONAF com área de até 20 ha são isentos (Nota Explicativa 02).</p>
+      <p>Os textos da norma e as tabelas usadas aqui ficam no arquivo de dados do simulador, com a data da última revisão no rodapé.</p>
+    </div>
+  </details>
+
+</main>
+
+<footer class="rodape">
+  <div class="rodape-linha rodape-docs">
+    <span>Documentos oficiais da SUDEMA:</span>
+    <a href="https://sudema.pb.gov.br/institucional/copam-1/normas-administrativas/na-101-5o-edicao.pdf/view" target="_blank" rel="noopener">NA-101 (5ª edição)</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://sudema.pb.gov.br/informacoes-ao-cidadao-1/manual-de-licenciamento/manual-de-licenciamento-ambiental-4a-edicao.pdf" target="_blank" rel="noopener">Manual de Licenciamento Ambiental (4ª edição)</a>
+  </div>
+  <div class="rodape-linha">
+    <span id="rodapeLegislacao"></span>
+  </div>
+  <div class="rodape-linha">
+    <span>Simulador desenvolvido por <a href="https://www.nmapas.com.br" target="_blank" rel="noopener">N Mapas</a></span>
+    <span class="selo" id="seloVersao"></span>
+  </div>
+</footer>
+
+</div>
+
+<script>
+__CALCULO_JS_PLACEHOLDER__
+</script>
+<script>
+"use strict";
+var C = window.Calculo;
+var BUNDLE = __BUNDLE_JSON_PLACEHOLDER__;
+var ANEXO_B = BUNDLE.anexoB, ANEXO_A = BUNDLE.anexoA, DOC_LABELS = BUNDLE.docLabels;
+var CATALOGO = BUNDLE.catalogo, P = BUNDLE.parametros, META = BUNDLE.meta, UFRPB = BUNDLE.ufrpb;
+var TIERS = C.TIERS, TIER_LABEL = C.TIER_LABEL, esc = C.escapeHtml;
+var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var ESTUDOS = {
+  "EIA/RIMA": "Estudo Prévio de Impacto Ambiental e Relatório de Impacto Ambiental (EIA/RIMA)",
+  "EVA": "Estudo de Viabilidade Ambiental (EVA)",
+  "RAS": "Relatório Ambiental Simplificado (RAS)",
+  "RCA": "Relatório de Controle Ambiental (RCA)",
+  "RCA/PCA": "Relatório de Controle Ambiental e Plano de Controle Ambiental (RCA/PCA)"
+};
+
+function $(id){ return document.getElementById(id); }
+function mostrar(id, sim){ $(id).hidden = !sim; }
+function fmtNum(v, casas){
+  casas = casas == null ? 2 : casas;
+  return Number(v).toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas});
+}
+function fmtNumLivre(v){ return Number(v).toLocaleString("pt-BR", {maximumFractionDigits: 4}); }
+function fmtUFRPB(v){ return (v == null || isNaN(v)) ? "sem valor" : fmtNum(v) + " UFRPB"; }
+function fmtReais(v){ return (v == null || isNaN(v)) ? "" : v.toLocaleString("pt-BR", {style: "currency", currency: "BRL"}); }
+function mesExtenso(chave){ var p = chave.split("-"); return MESES[parseInt(p[1], 10) - 1] + "/" + p[0]; }
+function num(id){ var el = $(id); return el ? C.parseNumeroBR(el.value) : NaN; }
+function ufrpbAtual(){ var v = num("ufrpbValor"); return isNaN(v) || v <= 0 ? null : v; }
+function emReais(v){ var u = ufrpbAtual(); return u ? " · " + fmtReais(v * u) : ""; }
+function alerta(tipo, html){ return "<div class='alerta " + tipo + "'>" + html + "</div>"; }
+
+/* ---------------- UFRPB automática ---------------- */
+var UF_INFO = C.ufrpbDoMes(UFRPB, new Date());
+(function iniciarUfrpb(){
+  $("ufrpbValor").value = fmtNum(UF_INFO.valor);
+  var txt = "Valor de " + mesExtenso(UF_INFO.mes) + " pela portaria mensal da SEFAZ-PB.";
+  if(!UF_INFO.exato) txt += " Ainda não temos o valor do mês atual, por isso usamos o último conhecido. Confira e corrija se precisar.";
+  if(!UF_INFO.verificado) txt += " Este valor veio de tabelas de consulta (Debit e COAD) e ainda não foi conferido na portaria publicada.";
+  txt += " Apague o campo para ver o total só em UFRPB.";
+  $("ufrpbAjuda").textContent = txt;
+})();
+$("ufrpbValor").addEventListener("input", function(){
+  var bruto = $("ufrpbValor").value.trim(), v = C.parseNumeroBR(bruto), erro = $("ufrpbErro");
+  erro.hidden = !bruto || (!isNaN(v) && v > 0);
+  erro.textContent = "Não entendi esse valor. Use, por exemplo, 74,61.";
+  atualizarTudo();
+});
+
+/* ---------------- abas ---------------- */
+var abas = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+function ativarAba(btn){
+  abas.forEach(function(b){
+    var sim = b === btn;
+    b.classList.toggle("ativo", sim);
+    b.setAttribute("aria-selected", sim ? "true" : "false");
+    b.tabIndex = sim ? 0 : -1;
+    $("tab-" + b.dataset.tab).classList.toggle("ativo", sim);
+  });
+}
+abas.forEach(function(btn, i){
+  btn.addEventListener("click", function(){ ativarAba(btn); });
+  btn.addEventListener("keydown", function(e){
+    if(e.key === "ArrowRight" || e.key === "ArrowLeft"){
+      var prox = abas[(i + (e.key === "ArrowRight" ? 1 : -1) + abas.length) % abas.length];
+      ativarAba(prox); prox.focus();
+    }
+  });
+});
+
+/* ---------------- estado ---------------- */
+var estado = {
+  atividade: null, faixa: null, situacao: null, valorCriterio: null,
+  doc: null, docDoUsuario: false, generico: null, base: null, total: null, restaurando: false
+};
+
+/* ---------------- busca de atividades (combobox acessível) ---------------- */
+var busca = $("buscaAtividade"), lista = $("listaAtividade");
+var opcoesVisiveis = [], indiceAtivo = -1;
+
+function abrirLista(){
+  renderLista();
+  lista.classList.add("aberta");
+  busca.setAttribute("aria-expanded", "true");
+}
+function fecharLista(){
+  lista.classList.remove("aberta");
+  busca.setAttribute("aria-expanded", "false");
+  busca.removeAttribute("aria-activedescendant");
+  indiceAtivo = -1;
+}
+function renderLista(){
+  var q = busca.value;
+  var vazio = !q.trim();
+  var r = C.buscar(CATALOGO, q, vazio ? CATALOGO.length : 60);
+  lista.innerHTML = "";
+  opcoesVisiveis = [];
+  indiceAtivo = -1;
+  var grupoAtual = null;
+  r.itens.forEach(function(a, i){
+    if(vazio && a.grupo !== grupoAtual){
+      grupoAtual = a.grupo;
+      var cab = document.createElement("div");
+      cab.className = "combo-grupo";
+      cab.setAttribute("role", "presentation");
+      cab.textContent = a.grupo;
+      lista.appendChild(cab);
+    }
+    var item = document.createElement("div");
+    item.className = "combo-item";
+    item.id = "opcao-" + i;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", "false");
+    item.innerHTML = "<span class='nome-item'><span>" + esc(a.nome) + "</span>" +
+      (vazio ? "" : "<small>" + esc(a.grupo) + "</small>") + "</span><span class='cod'>" + esc(a.codigo) + "</span>";
+    item.addEventListener("mousedown", function(e){ e.preventDefault(); });
+    item.addEventListener("click", function(){ selecionarAtividade(a); });
+    lista.appendChild(item);
+    opcoesVisiveis.push({el: item, a: a});
+  });
+  if(!r.total){
+    var nada = document.createElement("div");
+    nada.className = "combo-vazio";
+    nada.textContent = "Nenhuma atividade encontrada para \"" + q + "\". Tente outra palavra ou só o começo do código.";
+    lista.appendChild(nada);
+  } else if(r.total > r.itens.length){
+    var rod = document.createElement("div");
+    rod.className = "combo-rodape";
+    rod.textContent = "Mostrando " + r.itens.length + " de " + r.total + " resultados. Digite mais palavras para refinar.";
+    lista.appendChild(rod);
+  }
+  $("buscaStatus").textContent = r.total === 1 ? "1 atividade encontrada." : r.total ? r.total + " atividades encontradas." : "Nenhuma atividade encontrada.";
+}
+function destacar(novo){
+  if(!opcoesVisiveis.length) return;
+  if(indiceAtivo >= 0){
+    opcoesVisiveis[indiceAtivo].el.classList.remove("destaque");
+    opcoesVisiveis[indiceAtivo].el.setAttribute("aria-selected", "false");
+  }
+  indiceAtivo = (novo + opcoesVisiveis.length) % opcoesVisiveis.length;
+  var el = opcoesVisiveis[indiceAtivo].el;
+  el.classList.add("destaque");
+  el.setAttribute("aria-selected", "true");
+  busca.setAttribute("aria-activedescendant", el.id);
+  el.scrollIntoView({block: "nearest"});
+}
+busca.addEventListener("focus", abrirLista);
+busca.addEventListener("input", abrirLista);
+/* Em alguns celulares, tocar num campo já focado não dispara "focus" de novo. */
+busca.addEventListener("touchend", function(){ if(!lista.classList.contains("aberta")) abrirLista(); });
+busca.addEventListener("keydown", function(e){
+  var aberta = lista.classList.contains("aberta");
+  if(e.key === "ArrowDown"){ e.preventDefault(); if(!aberta) abrirLista(); destacar(indiceAtivo + 1); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); if(!aberta) abrirLista(); destacar(indiceAtivo - 1); }
+  else if(e.key === "Enter"){
+    if(!aberta) return;
+    e.preventDefault();
+    if(indiceAtivo >= 0) selecionarAtividade(opcoesVisiveis[indiceAtivo].a);
+    else if(opcoesVisiveis.length === 1) selecionarAtividade(opcoesVisiveis[0].a);
+  } else if(e.key === "Escape" || e.key === "Tab"){ fecharLista(); }
+});
+document.addEventListener("click", function(e){
+  if(!$("comboAtividade").contains(e.target)) fecharLista();
+});
+
+/* ---------------- atividade selecionada ---------------- */
+/* O desconto de habitação de interesse social (item 6) só faz sentido para
+   obras civis de perfil residencial ou urbano. */
+function elegivelHabitacaoSocial(a){
+  if(!a || a.grupo !== "Obras Civis") return false;
+  return /resid|loteamento|condom[íi]nio|assentamento|urbaniza|habita/i.test(a.nome || "");
+}
+
+function limparDaqui(){
+  ["painel-documento", "painel-ajustes", "painel-resultado", "painel-eiarima"].forEach(function(id){ mostrar(id, false); });
+  estado.base = null; estado.total = null;
+}
+
+function selecionarAtividade(a){
+  estado.atividade = a;
+  estado.faixa = null; estado.situacao = null; estado.valorCriterio = null;
+  estado.doc = null; estado.docDoUsuario = false; estado.generico = null;
+  busca.value = a.nome;
+  fecharLista();
+  renderAtividadeSelecionada();
+  limparDaqui();
+  var habitacao = elegivelHabitacaoSocial(a);
+  mostrar("fieldsetHabitacao", habitacao);
+  if(!habitacao) $("habitacaoSocial").checked = false;
+  montarPorte();
+  mostrar("painel-porte", true);
+  atualizarPorte();
+}
+
+function renderAtividadeSelecionada(){
+  var a = estado.atividade, wrap = $("atividadeSelecionadaWrap");
+  if(!a){ wrap.innerHTML = ""; return; }
+  var rotulados = a.codigos_rotulados || [];
+  var comRotulo = rotulados.map(function(r){ return r.codigo; });
+  var outros = (a.codigos_alt || []).filter(function(c){ return comRotulo.indexOf(c) < 0; });
+  var codigos = [a.codigo].concat(outros).concat(rotulados.map(function(r){ return r.tipo + ": " + r.codigo; })).filter(Boolean).join(", ");
+  var notas = "";
+  if(a.grupo === "Agropecuária"){
+    notas += alerta("info", "<p><strong>Várias criações no mesmo imóvel?</strong> Vale o enquadramento da criação de maior potencial poluidor (Nota Explicativa 01).</p>");
+  }
+  if(a.grupo === "Agropecuária" || /nota 02/i.test(a.obs || "")){
+    notas += alerta("bom", "<p><strong>Isenção (Nota Explicativa 02):</strong> agricultores de baixa renda, da agricultura familiar, do INCRA e do PRONAF, com área de até 20 ha, não pagam os custos de análise.</p>");
+  }
+  wrap.innerHTML = "<div class='atividade-card'>" +
+    "<div><div class='nome'>" + esc(a.nome) + "</div>" +
+    "<div class='meta'>" + esc(a.grupo) + (a.subgrupo ? " · " + esc(a.subgrupo) : "") + " · <span class='cod'>" + esc(codigos) + "</span></div>" +
+    (a.obs ? "<div class='meta' style='margin-top:6px;'>Observação da norma: " + esc(a.obs) + "</div>" : "") +
+    "</div><button type='button' class='botao-trocar' id='btnTrocarAtividade'>Trocar</button></div>" + notas;
+  $("btnTrocarAtividade").addEventListener("click", function(){
+    estado.atividade = null;
+    busca.value = "";
+    wrap.innerHTML = "";
+    mostrar("painel-porte", false);
+    limparDaqui();
+    atualizarLink();
+    busca.focus();
+  });
+}
+
+/* ---------------- porte ---------------- */
+function campoNumero(id, rotulo, ajuda, largura){
+  return "<div class='campo'" + (largura ? " style='max-width:" + largura + "'" : "") + "><label for='" + id + "'>" + esc(rotulo) + "</label>" +
+    "<input type='text' inputmode='decimal' autocomplete='off' id='" + id + "'>" +
+    (ajuda ? "<p class='ajuda'>" + ajuda + "</p>" : "") + "</div>";
+}
+function porteManual(a){
+  return a.tipo_criterio === "especifico" && !a.unidade;
+}
+
+function montarPorte(){
+  var a = estado.atividade, campos = $("porteCampos"), sub = $("porteSub");
+  campos.innerHTML = "";
+  if(a.tipo_criterio === "fixo"){
+    sub.innerHTML = a.valor_fixo === 0
+      ? "Esta atividade é <strong>isenta</strong> pela norma: não há custo de análise, qualquer que seja o porte."
+      : "Esta atividade tem <strong>valor fixo</strong> na norma (" + fmtUFRPB(a.valor_fixo) + "), qualquer que seja o porte.";
+  } else if(a.tipo_criterio === "especifico"){
+    var dupla = a.faixas[0] && a.faixas[0].faixa_dupla;
+    if(dupla){
+      var un = C.unidadesSeparadas(a.unidade);
+      sub.innerHTML = "Esta atividade usa <strong>dois</strong> critérios ao mesmo tempo. Informe os dois: o simulador acha o porte de cada um e usa o maior.";
+      campos.innerHTML = "<div class='linha'>" + campoNumero("portValor0", un[0] || "Critério 1") + campoNumero("portValor1", un[1] || "Critério 2") + "</div>";
+    } else if(a.unidade){
+      sub.innerHTML = "Preencha o campo <strong>" + esc(a.unidade) + "</strong>. A tabela abaixo mostra a faixa de cada porte.";
+      campos.innerHTML = campoNumero("portValor0", a.unidade, null, "320px");
+    } else {
+      var unico = a.faixas.length === 1;
+      sub.textContent = unico
+        ? "A norma prevê um único porte para esta atividade, já selecionado abaixo."
+        : "A norma não traz um número que sirva de régua para esta atividade. Escolha o porte que descreve o empreendimento.";
+      campos.innerHTML = "<div class='radios' role='radiogroup' aria-label='Porte'>" + a.faixas.map(function(f, i){
+        var letra = f.letra ? "letra " + f.letra : (f.formula ? "fórmula" : "sem letra");
+        return "<label><input type='radio' name='porteManual' value='" + i + "'" + (unico || i === 0 ? " checked" : "") + "><span>" +
+          TIER_LABEL[f.tier] + " (" + letra + ")" + (f.descricao ? "<span class='desc'>" + esc(f.descricao) + "</span>" : "") + "</span></label>";
+      }).join("") + "</div>";
+    }
+  } else {
+    sub.innerHTML = "Esta atividade não tem faixa própria na norma. O porte vem de três informações: <strong>área ocupada</strong>, <strong>faturamento anual</strong> e <strong>número de funcionários</strong>. Vale o porte que aparece em pelo menos duas delas; se as três derem portes diferentes, vale o do meio (Nota Explicativa 10).";
+    campos.innerHTML =
+      campoNumero("areaGenerico", "Área ocupada pelo empreendimento (m²)", "Área útil para o funcionamento da atividade (terreno, construção, pátio etc.).") +
+      "<div class='campo'><label for='faturamentoGenerico'>Faturamento anual" +
+        "<span class='unidade-toggle' id='toggleFaturamento' role='group' aria-label='Unidade do faturamento'><button type='button' data-un='reais' class='ativo' aria-pressed='true'>R$</button><button type='button' data-un='ufrpb' aria-pressed='false'>UFRPB</button></span>" +
+        "</label><input type='text' inputmode='decimal' autocomplete='off' id='faturamentoGenerico'>" +
+        "<p class='ajuda' id='ajudaFaturamento'>Faturamento bruto anual, em reais. O simulador converte para UFRPB com o valor da etapa 1.</p></div>" +
+      campoNumero("funcGenerico", "Número de funcionários", "Total de pessoas que trabalham no empreendimento, próprias ou terceirizadas.");
+    var tg = $("toggleFaturamento");
+    tg.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        tg.querySelectorAll("button").forEach(function(b){ b.classList.toggle("ativo", b === btn); b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        $("ajudaFaturamento").textContent = btn.dataset.un === "reais"
+          ? "Faturamento bruto anual, em reais. O simulador converte para UFRPB com o valor da etapa 1."
+          : "Faturamento bruto anual já em UFRPB, como no Anexo A.";
+        atualizarPorte();
+      });
+    });
+  }
+  campos.querySelectorAll("input").forEach(function(i){
+    i.addEventListener(i.type === "radio" ? "change" : "input", atualizarPorte);
+  });
+}
+
+function avisoForaDeFaixa(a, situacao){
+  if(situacao === "abaixo"){
+    if(a.dispensa_abaixo){
+      return alerta("bom", "<p><strong>Abaixo do menor porte desta tabela.</strong> Nessa escala, a atividade aparece no Anexo C da NA-101 como dispensada de licenciamento (código " + esc(a.dispensa_abaixo.anexo_c) + ": " + esc(a.dispensa_abaixo.texto) + ").</p>" +
+        "<p>A dispensa vale para propriedades e posses rurais regulares ou em regularização pela Lei nº 12.651/2012 (Nota Explicativa 14) e não dispensa a Autorização para Uso Alternativo do Solo nem a de Supressão de Vegetação Nativa (Nota Explicativa 15).</p>");
+    }
+    return alerta("", "<p><strong>Valor abaixo da menor faixa da norma para esta atividade.</strong> Confira a unidade. Se o valor estiver certo, a norma não dá porte para esse tamanho; consulte a SUDEMA sobre a necessidade de licença.</p>");
+  }
+  if(situacao === "acima") return alerta("", "<p><strong>Valor acima da maior faixa prevista.</strong> A norma não define porte para esse tamanho. Consulte a SUDEMA.</p>");
+  if(situacao === "lacuna") return alerta("", "<p><strong>A tabela da norma deixa um vão nesse valor.</strong> Não há como enquadrar com segurança. Consulte a SUDEMA.</p>");
+  return "";
+}
+
+function atualizarPorte(){
+  var a = estado.atividade;
+  if(!a) return;
+  var aviso = "";
+  estado.faixa = null; estado.situacao = null; estado.valorCriterio = null; estado.generico = null;
+
+  if(a.tipo_criterio === "fixo"){
+    estado.situacao = "ok";
+  } else if(a.tipo_criterio === "especifico"){
+    if(porteManual(a)){
+      var sel = document.querySelector("input[name=porteManual]:checked");
+      if(sel){ estado.faixa = a.faixas[parseInt(sel.value, 10)]; estado.situacao = "ok"; }
+    } else {
+      var vals = [num("portValor0"), $("portValor1") ? num("portValor1") : null];
+      var r = C.porteEspecifico(a, vals);
+      estado.faixa = r.faixa; estado.situacao = r.situacao; estado.valorCriterio = vals[0];
+      aviso += avisoForaDeFaixa(a, r.situacao);
+    }
+  } else {
+    var area = num("areaGenerico"), fat = num("faturamentoGenerico"), func = num("funcGenerico");
+    var emReaisFat = $("toggleFaturamento").querySelector(".ativo").dataset.un === "reais";
+    if(emReaisFat && !isNaN(fat)){
+      var u = ufrpbAtual();
+      if(!u) aviso += alerta("", "<p>Para converter o faturamento em UFRPB, informe o valor da UFRPB na etapa 1 ou digite o faturamento já em UFRPB.</p>");
+      fat = u ? fat / u : NaN;
+    }
+    if(!isNaN(area) && !isNaN(fat) && !isNaN(func)){
+      var base = a.tipo_criterio === "generico_II" ? "II" : "I";
+      var g = C.porteGenerico(area, fat, func, ANEXO_A[base]);
+      estado.generico = g;
+      estado.faixa = a.faixas.filter(function(f){ return f.tier === g.tier; })[0] || null;
+      estado.situacao = estado.faixa ? "ok" : "acima";
+      if(!estado.faixa) aviso += alerta("", "<p>A norma não prevê o porte " + TIER_LABEL[g.tier] + " para esta atividade. Consulte a SUDEMA.</p>");
+    }
+  }
+
+  var f = estado.faixa;
+  if(f && estado.situacao === "ok"){
+    if(f.tag === "*" && !f.formula && !f.excedente_reais){
+      aviso += alerta("", "<p>Esta faixa tem um asterisco (*) na norma sem fórmula explicada. O simulador usa a letra da faixa; confirme o valor com a SUDEMA.</p>");
+    }
+    if(!f.letra && !f.formula){
+      aviso += alerta("risco", "<p>A norma não indica letra nem fórmula para esta faixa, então não há como calcular o valor. Consulte a SUDEMA.</p>");
+    }
+    if(f.tag && ESTUDOS[f.tag]){
+      aviso += alerta("info", "<p>Estudo ambiental indicado na norma para este porte: <strong>" + ESTUDOS[f.tag] + "</strong>.</p>");
+    }
+  }
+  $("porteAviso").innerHTML = aviso;
+  renderFaixasTabela();
+  renderDocumento();
+}
+
+function fmtFaixa(min, max, fechadoEsq){
+  if(min == null && max == null) return "porte único";
+  if(fechadoEsq){
+    if(min == null) return "menos de " + fmtNumLivre(max);
+    if(max == null) return "a partir de " + fmtNumLivre(min);
+    return "de " + fmtNumLivre(min) + " até menos de " + fmtNumLivre(max);
+  }
+  if(min == null) return "até " + fmtNumLivre(max);
+  if(max == null) return "acima de " + fmtNumLivre(min);
+  return "acima de " + fmtNumLivre(min) + " até " + fmtNumLivre(max);
+}
+function textoFormula(fo){
+  return Object.keys(fo).map(function(k){ return k.replace("_", "/") + " = " + fmtNumLivre(fo[k]) + " × UFRPB × ha"; }).join("; ");
+}
+
+function renderFaixasTabela(){
+  var a = estado.atividade, wrap = $("porteFaixasTabela");
+  if(!a || a.tipo_criterio === "fixo" || !a.faixas || !a.faixas.length){ wrap.innerHTML = ""; return; }
+  var atual = estado.faixa ? estado.faixa.tier : null;
+
+  if(a.tipo_criterio !== "especifico"){
+    var base = ANEXO_A[a.tipo_criterio === "generico_II" ? "II" : "I"];
+    var linhas = TIERS.map(function(t){
+      var x = base[t];
+      return "<tr" + (t === atual ? " class='atual'" : "") + "><td>" + TIER_LABEL[t] + "</td><td>" + fmtFaixa(null, x.area_max).replace("porte único", "acima de " + fmtNumLivre(x.area_min)) + " m²</td><td>" +
+        (x.fat_max == null ? "acima de " + fmtNumLivre(base.GRANDE.fat_max) : "até " + fmtNumLivre(x.fat_max)) + " UFRPB</td><td>" +
+        (x.func_max == null ? "acima de " + fmtNumLivre(base.GRANDE.func_max) : "até " + fmtNumLivre(x.func_max)) + "</td><td class='letra'>" + esc(letraDoTier(a, t)) + "</td></tr>";
+    }).join("");
+    var g = estado.generico, expl = "";
+    if(g){
+      expl = "<p class='ajuda' style='margin-top:10px;'>Pela área: <strong>" + TIER_LABEL[g.area] + "</strong> · pelo faturamento: <strong>" + TIER_LABEL[g.fat] + "</strong> · pelos funcionários: <strong>" + TIER_LABEL[g.func] + "</strong>. " +
+        (g.teveMaioria ? "Vale o porte que se repetiu." : "Os três deram portes diferentes, então vale o do meio (Nota Explicativa 10).") + "</p>";
+    }
+    wrap.innerHTML = "<div class='overflow-x'><table class='faixas'><caption class='sr-only'>Critérios Base do Anexo A</caption><thead><tr><th scope='col'>Porte</th><th scope='col'>Área</th><th scope='col'>Faturamento anual</th><th scope='col'>Funcionários</th><th scope='col'>Letra</th></tr></thead><tbody>" + linhas + "</tbody></table></div>" + expl +
+      "<p class='ajuda'>Cada porte vai até o limite mostrado, inclusive. Valores entre um limite e o início do porte seguinte (por exemplo, faturamento de 7.500,50 UFRPB) ficam no porte menor.</p>";
+    return;
+  }
+
+  var fechado = a.intervalo === "fechado_a_esquerda";
+  var un = a.unidade ? C.unidadesSeparadas(a.unidade) : [];
+  var linhas2 = a.faixas.map(function(f){
+    var faixaTxt = f.faixa_dupla
+      ? f.faixa_dupla.map(function(r, k){ return fmtFaixa(r[0], r[1], fechado) + (un[k] ? " (" + un[k].toLowerCase() + ")" : ""); }).join(" e ")
+      : (f.descricao ? f.descricao : fmtFaixa(f.min, f.max, fechado));
+    var letra = f.letra ? f.letra : (f.formula ? "fórmula" : "sem letra");
+    var obs = [];
+    if(f.formula) obs.push(textoFormula(f.formula));
+    if(f.excedente_reais) obs.push("letra " + f.letra + " mais R$ " + fmtNum(f.excedente_reais.por_unidade) + " por unidade acima de " + fmtNumLivre(f.excedente_reais.acima_de));
+    if(f.licenca_indicada) obs.push(DOC_LABELS[f.licenca_indicada] || f.licenca_indicada);
+    if(f.tag && ESTUDOS[f.tag]) obs.push(f.tag);
+    if(f.tag === "*" && !f.formula && !f.excedente_reais) obs.push("asterisco sem fórmula");
+    return "<tr" + (f === estado.faixa ? " class='atual'" : "") + "><td>" + TIER_LABEL[f.tier] + "</td><td>" + esc(faixaTxt) + "</td><td class='letra'>" + letra + "</td><td>" + esc(obs.join("; ")) + "</td></tr>";
+  }).join("");
+  wrap.innerHTML = "<div class='overflow-x'><table class='faixas'><caption class='sr-only'>Faixas de porte da atividade</caption><thead><tr><th scope='col'>Porte</th><th scope='col'>Faixa" + (a.unidade && !a.faixas[0].faixa_dupla ? " (" + esc(a.unidade.toLowerCase()) + ")" : "") + "</th><th scope='col'>Letra</th><th scope='col'>Observação</th></tr></thead><tbody>" + linhas2 + "</tbody></table></div>";
+}
+function letraDoTier(a, t){
+  var f = a.faixas.filter(function(x){ return x.tier === t; })[0];
+  return f ? (f.letra || "") : "não prevista";
+}
+
+/* ---------------- documento ---------------- */
+function linhaB(){ return estado.faixa && estado.faixa.letra ? ANEXO_B[estado.faixa.letra] : null; }
+
+function renderDocumento(){
+  var a = estado.atividade, sel = $("tipoDocumento"), badge = $("sugestaoDoc");
+  var ok = a && estado.situacao === "ok" && (a.tipo_criterio === "fixo" || estado.faixa);
+  var opcoes = ok ? C.opcoesDocumento(linhaB(), estado.faixa, a, DOC_LABELS) : [];
+  if(estado.faixa && estado.faixa.formula && (estado.valorCriterio == null || isNaN(estado.valorCriterio))) opcoes = [];
+  sel.innerHTML = ""; badge.innerHTML = ""; $("documentoAviso").innerHTML = "";
+  if(!opcoes.length){
+    mostrar("painel-documento", false); mostrar("painel-ajustes", false); mostrar("painel-resultado", false);
+    estado.base = null; estado.total = null;
+    atualizarEia(); atualizarMonitoramento(); atualizarLink();
+    return;
+  }
+  opcoes.forEach(function(k){
+    var v = C.valorBase(k, linhaB(), estado.faixa, estado.valorCriterio, P, a);
+    var opt = document.createElement("option");
+    opt.value = k;
+    opt.textContent = (DOC_LABELS[k] || k) + (v != null ? ": " + fmtUFRPB(v) : "");
+    sel.appendChild(opt);
+  });
+  var indicada = estado.faixa && estado.faixa.licenca_indicada;
+  var escolha = null, motivo = "";
+  if(estado.docDoUsuario && opcoes.indexOf(estado.doc) >= 0) escolha = estado.doc;
+  else if(indicada && opcoes.indexOf(indicada) >= 0){ escolha = indicada; motivo = "indicada pela norma para este porte"; }
+  else if(a.doc_hint && opcoes.indexOf(a.doc_hint) >= 0){ escolha = a.doc_hint; motivo = "sugerido pela observação da norma"; }
+  else escolha = opcoes[0];
+  sel.value = escolha;
+  estado.doc = escolha;
+  if(motivo && !estado.docDoUsuario) badge.innerHTML = "<span class='badge-sugestao'>" + motivo + "</span>";
+  if(indicada && opcoes.indexOf(indicada) >= 0){
+    $("documentoAviso").innerHTML = alerta("info", "<p>Neste porte a norma prevê a " + esc(DOC_LABELS[indicada]) + ". As demais opções continuam na lista caso a SUDEMA peça o rito comum.</p>");
+  }
+  mostrar("painel-documento", true);
+  mostrar("painel-ajustes", !(a.tipo_criterio === "fixo" && a.valor_fixo === 0));
+  mostrar("fieldsetProrrogacao", estado.doc === "LI");
+  calcular();
+}
+$("tipoDocumento").addEventListener("change", function(){
+  estado.doc = $("tipoDocumento").value;
+  estado.docDoUsuario = true;
+  $("sugestaoDoc").innerHTML = "";
+  mostrar("fieldsetProrrogacao", estado.doc === "LI");
+  calcular();
+});
+
+/* ---------------- ajustes ---------------- */
+$("radiosDistancia").innerHTML = P.deslocamento.map(function(d, i){
+  return "<label><input type='radio' name='distancia' value='" + i + "'" + (i === 0 ? " checked" : "") + "><span>" + esc(d.rotulo) + "</span></label>";
+}).join("");
+$("qtdPublicacao").value = P.publicacao_padrao;
+$("publicacaoValorTxt").textContent = fmtNumLivre(P.publicacao_ufrpb) + " UFRPB por publicação exigida no processo.";
+function indiceDistancia(){ var r = document.querySelector("input[name=distancia]:checked"); return r ? parseInt(r.value, 10) : 0; }
+
+/* ---------------- cálculo principal ---------------- */
+function calcular(){
+  var a = estado.atividade, doc = estado.doc, f = estado.faixa;
+  if(!a || !doc){ mostrar("painel-resultado", false); return; }
+  var base = C.valorBase(doc, linhaB(), f, estado.valorCriterio, P, a);
+  if(base == null){ mostrar("painel-resultado", false); return; }
+  var avisos = "";
+  var rotuloBase = "Valor-base: " + (DOC_LABELS[doc] || doc);
+  if(a.tipo_criterio === "fixo") rotuloBase += a.valor_fixo === 0 ? " (isenta)" : " (valor fixo)";
+  else if(f && f.formula) rotuloBase += " (fórmula: " + fmtNumLivre(estado.valorCriterio) + " ha)";
+  else if(f && f.letra) rotuloBase += " (letra " + f.letra + ")";
+
+  var excedente = 0, rotuloExc = "";
+  if(f && f.excedente_reais && estado.valorCriterio > f.excedente_reais.acima_de){
+    var unidades = estado.valorCriterio - f.excedente_reais.acima_de;
+    var reais = unidades * f.excedente_reais.por_unidade;
+    var u = ufrpbAtual();
+    if(u){
+      excedente = reais / u;
+      rotuloExc = "Excedente: " + fmtNumLivre(unidades) + " ha × R$ " + fmtNum(f.excedente_reais.por_unidade) + " = " + fmtReais(reais);
+    } else {
+      avisos += alerta("", "<p>Há um acréscimo de " + fmtReais(reais) + " pelo excedente de área. Informe a UFRPB na etapa 1 para somar ao total.</p>");
+    }
+    avisos += alerta("info", "<p>A norma fixa esse acréscimo em reais (R$ " + fmtNum(f.excedente_reais.por_unidade) + " por hectare acima de " + fmtNumLivre(f.excedente_reais.acima_de) + "), e não em UFRPB. O simulador converte pelo valor da etapa 1.</p>");
+  }
+
+  var isenta = a.tipo_criterio === "fixo" && a.valor_fixo === 0;
+  var pub = $("incluirPublicacao").checked && !isenta ? (parseInt($("qtdPublicacao").value, 10) || 0) : 0;
+  var res = C.calcularTotal({
+    base: base, rotuloBase: rotuloBase,
+    excedenteUFRPB: excedente, rotuloExcedente: rotuloExc,
+    pctDesloc: isenta ? 0 : P.deslocamento[indiceDistancia()].pct,
+    habitacao: $("habitacaoSocial").checked && !$("fieldsetHabitacao").hidden,
+    prorrogacao: doc === "LI" && $("prorrogacaoLI").checked,
+    qtdPublicacao: pub
+  }, P);
+  estado.base = base + excedente;
+  estado.total = res.total;
+
+  var porteTxt = a.tipo_criterio === "fixo" ? "porte não altera o valor" : "porte " + TIER_LABEL[f.tier] + (f.letra ? ", letra " + f.letra : "");
+  $("resumoResultado").textContent = a.nome + " (" + a.codigo + "), " + porteTxt + ".";
+  $("totalUfrpb").textContent = isenta ? "Isenta" : fmtUFRPB(res.total);
+  var u2 = ufrpbAtual();
+  $("totalReais").textContent = isenta ? "A norma não cobra custo de análise para esta atividade."
+    : u2 ? "≈ " + fmtReais(res.total * u2) + " (UFRPB de R$ " + fmtNum(u2) + ")" : "Informe o valor da UFRPB na etapa 1 para ver em reais.";
+  $("tabelaDetalhe").innerHTML = res.linhas.map(function(l){
+    return "<tr class='" + (l[1] < 0 ? "desconto" : "") + "'><td>" + esc(l[0]) + "</td><td>" + fmtUFRPB(l[1]) + "</td></tr>";
+  }).join("") + "<tr class='subtotal'><td>Total</td><td>" + fmtUFRPB(res.total) + "</td></tr>";
+  if(f && f.tag === "EIA/RIMA") avisos += alerta("", "<p>Este porte exige EIA/RIMA. A análise do estudo é cobrada à parte: veja o cálculo logo abaixo.</p>");
+  $("resultadoAvisos").innerHTML = avisos;
+  mostrar("painel-resultado", true);
+  atualizarEia();
+  atualizarMonitoramento();
+  atualizarLink();
+}
+
+document.querySelectorAll("input[name=distancia]").forEach(function(r){ r.addEventListener("change", calcular); });
+$("incluirPublicacao").addEventListener("change", function(){ $("wrapQtdPublicacao").hidden = !$("incluirPublicacao").checked; calcular(); });
+$("qtdPublicacao").addEventListener("input", calcular);
+$("habitacaoSocial").addEventListener("change", calcular);
+$("prorrogacaoLI").addEventListener("change", calcular);
+
+/* ---------------- copiar, link e impressão ---------------- */
+function textoResumo(){
+  var linhas = ["Simulação de taxa da SUDEMA (NA-101, 5ª edição)", $("resumoResultado").textContent,
+    "Documento: " + (DOC_LABELS[estado.doc] || estado.doc)];
+  document.querySelectorAll("#tabelaDetalhe tr").forEach(function(tr){
+    var td = tr.querySelectorAll("td");
+    linhas.push(td[0].textContent + ": " + td[1].textContent);
+  });
+  if(ufrpbAtual() && estado.total) linhas.push("Em reais: " + fmtReais(estado.total * ufrpbAtual()) + " (UFRPB de R$ " + fmtNum(ufrpbAtual()) + ")");
+  linhas.push("Estimativa independente, sem valor oficial. Link: " + location.href);
+  return linhas.join("\n");
+}
+function copiar(texto, msg){
+  function ok(){ $("acoesStatus").textContent = msg; }
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(texto).then(ok, function(){ copiarAntigo(texto); ok(); });
+  } else { copiarAntigo(texto); ok(); }
+}
+function copiarAntigo(texto){
+  var t = document.createElement("textarea");
+  t.value = texto; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+  document.body.appendChild(t); t.select();
+  try { document.execCommand("copy"); } catch(e) {}
+  document.body.removeChild(t);
+}
+$("btnCopiarResumo").addEventListener("click", function(){ copiar(textoResumo(), "Resumo copiado."); });
+$("btnCopiarLink").addEventListener("click", function(){ atualizarLink(); copiar(location.href, "Link copiado. Quem abrir verá esta mesma simulação."); });
+$("btnImprimir").addEventListener("click", function(){ window.print(); });
+
+/* O endereço guarda a simulação (atividade, valores, documento e ajustes),
+   para que um link copiado abra o mesmo cálculo. */
+var CAMPOS_LINK = { v0: "portValor0", v1: "portValor1", ar: "areaGenerico", fa: "faturamentoGenerico", fu: "funcGenerico" };
+function atualizarLink(){
+  if(estado.restaurando) return;
+  var p = new URLSearchParams();
+  var a = estado.atividade;
+  if(a){
+    p.set("a", a.codigo);
+    Object.keys(CAMPOS_LINK).forEach(function(k){ var el = $(CAMPOS_LINK[k]); if(el && el.value.trim()) p.set(k, el.value.trim()); });
+    var tg = $("toggleFaturamento");
+    if(tg && tg.querySelector(".ativo").dataset.un === "ufrpb") p.set("fun", "ufrpb");
+    var m = document.querySelector("input[name=porteManual]:checked");
+    if(m) p.set("m", m.value);
+    if(estado.doc) p.set("d", estado.doc);
+    if(indiceDistancia()) p.set("k", indiceDistancia());
+    if(!$("incluirPublicacao").checked) p.set("pub", "0");
+    else if($("qtdPublicacao").value !== String(P.publicacao_padrao)) p.set("q", $("qtdPublicacao").value);
+    if($("habitacaoSocial").checked) p.set("h", "1");
+    if($("prorrogacaoLI").checked && estado.doc === "LI") p.set("r", "1");
+  }
+  var uv = $("ufrpbValor").value.trim();
+  if(uv && uv !== fmtNum(UF_INFO.valor)) p.set("u", uv);
+  var s = p.toString();
+  history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+}
+function restaurarDoLink(){
+  if(!location.hash || location.hash.length < 3) return;
+  var p = new URLSearchParams(location.hash.slice(1));
+  estado.restaurando = true;
+  try {
+    if(p.get("u")) $("ufrpbValor").value = p.get("u");
+    if(p.get("k")){ var rk = document.querySelector("input[name=distancia][value='" + parseInt(p.get("k"), 10) + "']"); if(rk) rk.checked = true; }
+    if(p.get("pub") === "0"){ $("incluirPublicacao").checked = false; $("wrapQtdPublicacao").hidden = true; }
+    if(p.get("q")) $("qtdPublicacao").value = p.get("q");
+    var a = CATALOGO.filter(function(x){ return x.codigo === p.get("a"); })[0];
+    if(!a) return;
+    selecionarAtividade(a);
+    if(p.get("fun") === "ufrpb"){ var b = $("toggleFaturamento").querySelector("[data-un=ufrpb]"); if(b) b.click(); }
+    Object.keys(CAMPOS_LINK).forEach(function(k){ var el = $(CAMPOS_LINK[k]); if(el && p.get(k)) el.value = p.get(k); });
+    if(p.get("m")){ var rm = document.querySelector("input[name=porteManual][value='" + parseInt(p.get("m"), 10) + "']"); if(rm) rm.checked = true; }
+    if(p.get("h") === "1" && !$("fieldsetHabitacao").hidden) $("habitacaoSocial").checked = true;
+    if(p.get("r") === "1") $("prorrogacaoLI").checked = true;
+    if(p.get("d")){ estado.doc = p.get("d"); estado.docDoUsuario = true; }
+    atualizarPorte();
+  } finally {
+    estado.restaurando = false;
+    atualizarLink();
+  }
+}
+
+/* ---------------- EIA/RIMA ---------------- */
+function atualizarEia(){
+  var precisa = !!(estado.faixa && estado.faixa.tag === "EIA/RIMA" && estado.situacao === "ok");
+  mostrar("painel-eiarima", precisa);
+  if(!precisa) return;
+  var r = C.eiaRima(num("eiaD") || 0, num("eiaNV") || 0, num("eiaNT") || 0, num("eiaTHT") || 0, P.eia);
+  $("eiaRimaResultado").innerHTML =
+    "<table class='faixas'><tbody>" +
+    "<tr><td>Deslocamento (D × FCQ × P1 × NV)</td><td>" + fmtUFRPB(r.deslocamento) + "</td></tr>" +
+    "<tr><td>Parte técnica (NT × THT × FCHT × P2), com THT de " + fmtNumLivre(r.THT) + " h</td><td>" + fmtUFRPB(r.tecnica) + "</td></tr>" +
+    "<tr><td><strong>Total da análise do EIA/RIMA</strong></td><td><strong>" + fmtUFRPB(r.total) + emReais(r.total) + "</strong></td></tr>" +
+    "</tbody></table>";
+}
+["eiaD", "eiaNV", "eiaNT", "eiaTHT"].forEach(function(id){ $(id).addEventListener("input", atualizarEia); });
+
+/* ---------------- monitoramento (item 9) ---------------- */
+var SERVICOS = P.monitoramento;
+var selMon = $("servicoMonitoramento");
+SERVICOS.forEach(function(s){
+  var opt = document.createElement("option");
+  opt.value = s.key; opt.textContent = s.label;
+  selMon.appendChild(opt);
+});
+function servicoAtual(){ return SERVICOS.filter(function(s){ return s.key === selMon.value; })[0] || null; }
+function valorReferenciaMon(chave){
+  var f = estado.faixa;
+  if(f && f.formula){
+    if(f.formula[chave] == null || isNaN(estado.valorCriterio)) return null;
+    return f.formula[chave] * estado.valorCriterio;
+  }
+  var lb = linhaB();
+  return lb && lb[chave] != null ? lb[chave] : null;
+}
+function montarMonitoramento(){
+  var svc = servicoAtual(), extra = $("monitoramentoExtra");
+  extra.innerHTML = "";
+  if(!svc){ $("monitoramentoResultado").innerHTML = ""; return; }
+  var html = "";
+  if(svc.formula === "passivo"){
+    html += "<div class='linha'>" + campoNumero("monNT", "Nº de técnicos (máximo 2)") + campoNumero("monTHT", "Total de horas técnicas") + "</div>";
+  } else if(svc.base === "LICENCA"){
+    html += campoNumero("monValorRef", "Valor da licença de referência (UFRPB)", "Preenchido com o valor-base calculado acima, quando houver. Corrija se a licença de referência for outra.", "360px");
+  }
+  if(svc.desloc){
+    html += campoNumero("monKm", "Distância percorrida (km)", fmtNumLivre(P.deslocamento_por_km) + " UFRPB por km.", "240px");
+  }
+  extra.innerHTML = html;
+  if($("monNT")) $("monNT").value = "1";
+  if($("monTHT")) $("monTHT").value = "16";
+  if($("monKm")) $("monKm").value = "0";
+  if($("monValorRef") && estado.base != null){ $("monValorRef").value = fmtNum(estado.base); $("monValorRef").dataset.auto = "1"; }
+  extra.querySelectorAll("input").forEach(function(i){
+    i.addEventListener("input", function(){ if(i.id === "monValorRef") i.dataset.auto = ""; calcularMonitoramento(); });
+  });
+  calcularMonitoramento();
+}
+function atualizarMonitoramento(){
+  var ref = $("monValorRef");
+  if(ref && ref.dataset.auto === "1") ref.value = estado.base != null ? fmtNum(estado.base) : "";
+  calcularMonitoramento();
+}
+function calcularMonitoramento(){
+  var svc = servicoAtual(), out = $("monitoramentoResultado");
+  if(!svc){ out.innerHTML = ""; return; }
+  var o = { NT: Math.min(num("monNT") || 0, 2), THT: num("monTHT") || 0, ref: num("monValorRef") || 0, km: num("monKm") || 0 };
+  if(svc.base === "AA_LTE" || svc.base === "LP"){
+    o.baseValor = valorReferenciaMon(svc.base);
+    if(o.baseValor == null){
+      out.innerHTML = "<p class='ajuda'>Este serviço usa " + (svc.base === "LP" ? "o valor da LP" : "o valor da AA/LTE") + " da atividade. Escolha uma atividade e informe o porte na aba \"Licenciamento de atividade\".</p>";
+      return;
+    }
+  }
+  var v = C.monitoramento(svc, o, P.deslocamento_por_km);
+  out.innerHTML = "<p class='valor-grande'>" + fmtUFRPB(v) + emReais(v) + "</p>";
+}
+selMon.addEventListener("change", montarMonitoramento);
+
+/* ---------------- laboratório (item 10) ---------------- */
+var labLista = $("laboratorioLista");
+Object.keys(P.laboratorio).forEach(function(grupo){
+  var div = document.createElement("div");
+  div.className = "grupo-lab";
+  div.innerHTML = "<h4>" + esc(grupo) + "</h4>" + P.laboratorio[grupo].map(function(it){
+    return "<label class='chip-lab'><input type='checkbox' data-preco='" + it[1] + "' style='width:16px;height:16px;'> " + esc(it[0]) + " <span class='preco'>" + fmtNum(it[1]) + " UFRPB</span></label>";
+  }).join("");
+  labLista.appendChild(div);
+});
+labLista.querySelectorAll("input[type=checkbox]").forEach(function(cb){ cb.addEventListener("change", calcularLaboratorio); });
+function calcularLaboratorio(){
+  var total = 0, n = 0;
+  labLista.querySelectorAll("input[type=checkbox]:checked").forEach(function(cb){ total += parseFloat(cb.dataset.preco); n++; });
+  $("laboratorioTotal").textContent = n ? "Total de " + n + " parâmetro(s): " + fmtUFRPB(total) + emReais(total) : "";
+}
+
+/* ---------------- outras taxas ---------------- */
+$("porteRazaoSocial").innerHTML = TIERS.map(function(t){
+  return "<option value='" + P.razao_social[t] + "'>" + TIER_LABEL[t] + ": " + fmtUFRPB(P.razao_social[t]) + "</option>";
+}).join("");
+function calcularRazaoSocial(){
+  var v = parseFloat($("porteRazaoSocial").value);
+  $("resultadoRazaoSocial").innerHTML = "<p class='valor-grande'>" + fmtUFRPB(v) + emReais(v) + "</p>";
+}
+$("porteRazaoSocial").addEventListener("change", calcularRazaoSocial);
+function renderCertidao(){
+  $("resultadoCertidao").innerHTML = "<p class='valor-grande'>" + fmtUFRPB(P.certidao) + emReais(P.certidao) + "</p>";
+}
+function calcularRural(){
+  var tipo = $("tipoRegularizacao").value, area = num("areaRural"), cfg = P.rural[tipo];
+  $("wrapFamiliar").hidden = !cfg.isencao_familiar;
+  var out = $("resultadoRural");
+  if(isNaN(area)){
+    out.innerHTML = $("areaRural").value.trim() ? alerta("", "<p>Não entendi a área. Use, por exemplo, 12,5.</p>") : "";
+    return;
+  }
+  var r = C.rural(tipo, area, $("agricultorFamiliar").checked && cfg.isencao_familiar, P.rural);
+  if(!r){ out.innerHTML = alerta("", "<p>Informe uma área válida.</p>"); return; }
+  var html = r.isento
+    ? "<p class='valor-grande'>Isento (agricultor familiar com área abaixo de " + P.rural.limite_familiar_ha + " ha)</p>"
+    : "<p class='valor-grande'>" + fmtUFRPB(r.valor) + emReais(r.valor) + "</p>";
+  if(r.acima600) html += "<p class='ajuda'>Acima de 600 ha, o simulador soma o acréscimo a cada 100 ha completos. A norma não diz como tratar a fração final; confirme com a SUDEMA.</p>";
+  out.innerHTML = html;
+}
+$("tipoRegularizacao").addEventListener("change", calcularRural);
+$("areaRural").addEventListener("input", calcularRural);
+$("agricultorFamiliar").addEventListener("change", calcularRural);
+
+/* ---------------- atualização geral ---------------- */
+function atualizarTudo(){
+  if(estado.atividade) atualizarPorte(); else atualizarLink();
+  calcularRazaoSocial(); renderCertidao(); calcularRural(); calcularLaboratorio(); calcularMonitoramento();
+}
+
+/* ---------------- rodapé ---------------- */
+(function rodape(){
+  var d = META.revisao_dados.split("-");
+  $("rodapeLegislacao").textContent = "Legislação citada na NA-101: " + META.legislacao.map(function(l){ return l.replace(/\s*\(.*\)$/, ""); }).join(" · ");
+  $("seloVersao").textContent = "Versão " + META.versao + " · dados revisados em " + d[2] + "/" + d[1] + "/" + d[0];
+})();
+
+/* ---------------- início ---------------- */
+calcularRazaoSocial();
+renderCertidao();
+calcularRural();
+restaurarDoLink();
+</script>
+</body>
+</html>
