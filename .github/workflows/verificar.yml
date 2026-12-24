@@ -1,0 +1,21 @@
+# Confere, a cada envio ao GitHub, se os dados passam na validação,
+# se os testes de cálculo passam e se o index.html está em dia com o template.
+name: verificar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dados, testes de cálculo e index.html em dia
+        run: python build.py --verificar
