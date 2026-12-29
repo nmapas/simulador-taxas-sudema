@@ -3,356 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Simulador de Taxas SUDEMA</title>
-<meta name="description" content="Estimativa dos custos de licenciamento ambiental (taxas) da SUDEMA, com base na NA-101 (5ª edição). Ferramenta gratuita e independente, desenvolvida pela N Mapas.">
-<meta property="og:title" content="Simulador de Taxas da SUDEMA">
-<meta property="og:description" content="Estimativa dos custos de licenciamento ambiental (taxas) da SUDEMA, com base na NA-101 (5ª edição).">
+<title>Simulador de taxas da Sudema</title>
+<meta name="description" content="Estimativa dos custos de licenciamento ambiental (taxas) da Sudema, com base na NA-101 (5ª edição). Ferramenta gratuita e independente, desenvolvida pela N Mapas.">
+<meta property="og:title" content="Simulador de taxas da Sudema">
+<meta property="og:description" content="Estimativa dos custos de licenciamento ambiental (taxas) da Sudema, com base na NA-101 (5ª edição).">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nmapas.github.io/simulador-taxas-sudema/">
 <meta name="theme-color" content="#001133">
 <link rel="canonical" href="https://nmapas.github.io/simulador-taxas-sudema/">
 <style>
+__MIDIA_CSS_PLACEHOLDER__
+/* Mesmo estilo do site da N Mapas: azul-escuro, amarelo só no que se clica ou no
+   valor final, Montserrat nos títulos, Open Sans no texto, fundo branco. */
 :root{
-  --bg:#f9f9f9;
-  --superficie:#ffffff;
-  --superficie-2:#eef1f6;
-  --borda:#dde3ec;
-  --tinta:#101b2d;
-  --tinta-suave:#57647a;
-  --acento:#1b3b6e;
-  --acento-forte:#001133;
-  --acento-contraste:#ffffff;
-  --ocre:#a9762e;
-  --ocre-fundo:#f6ecdc;
-  --bom:#1c7a4d;
-  --bom-fundo:#e3f5e9;
-  --atencao:#a06a00;
-  --atencao-fundo:#fdf1da;
-  --risco:#9c3b3b;
-  --risco-fundo:#fbe9e9;
-  --sombra: 0 2px 10px rgba(0,17,51,0.10);
-  --raio: 10px;
-  /* marca N Mapas: dourado é sempre o mesmo par bg/texto, independente do tema */
-  --dourado:#f0b641;
-  --dourado-contraste:#001133;
-  --marinho-marca:#001133;
-  /* fontes do próprio aparelho: a página abre mais rápido e não consulta o Google */
-  --fonte-titulo:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --fonte-corpo:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0a1830;
-    --superficie:#12233f;
-    --superficie-2:#182b4c;
-    --borda:#2a3d63;
-    --tinta:#f2f5fa;
-    --tinta-suave:#a6b3cb;
-    --acento:#f0b641;
-    --acento-forte:#1b3b6e;
-    --acento-contraste:#0a1830;
-    --ocre:#d9a256;
-    --ocre-fundo:#332a18;
-    --bom:#57b98a;
-    --bom-fundo:#1c3327;
-    --atencao:#d9a256;
-    --atencao-fundo:#3a2f1a;
-    --risco:#e08585;
-    --risco-fundo:#3a1f1f;
-    --sombra: 0 2px 14px rgba(0,0,0,0.45);
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0a1830;
-  --superficie:#12233f;
-  --superficie-2:#182b4c;
-  --borda:#2a3d63;
-  --tinta:#f2f5fa;
-  --tinta-suave:#a6b3cb;
-  --acento:#f0b641;
-  --acento-forte:#1b3b6e;
-  --acento-contraste:#0a1830;
-  --ocre:#d9a256;
-  --ocre-fundo:#332a18;
-  --bom:#57b98a;
-  --bom-fundo:#1c3327;
-  --atencao:#d9a256;
-  --atencao-fundo:#3a2f1a;
-  --risco:#e08585;
-  --risco-fundo:#3a1f1f;
-  --sombra: 0 2px 14px rgba(0,0,0,0.45);
+  color-scheme:light;
+  --azul:#001133;
+  --azul-suave:#46536f;
+  --amarelo:#f0b641;
+  --amarelo-claro:#fdf3dc;
+  --linha-cor:#d9dfe9;
+  --cinza-claro:#f3f5f9;
+  --risco:#9c2f2f;
+  --risco-fundo:#fbeaea;
+  --bom-fundo:#e9f5ee;
+  --canto:4px;
+  --fonte-titulo:"Montserrat",Arial,sans-serif;
+  --fonte-corpo:"Open Sans",Arial,sans-serif;
 }
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
-body{
-  background:var(--bg);
-  color:var(--tinta);
-  font-family:var(--fonte-corpo);
-  line-height:1.5;
-  font-size:16px;
-}
-.mono{font-family:var(--fonte-corpo);font-variant-numeric:tabular-nums;}
-a{color:var(--acento-forte);}
-:root:not([data-theme="light"]) a{color:var(--acento);}
-.wrap{max-width:920px;margin:0 auto;padding:32px 20px 80px;}
+body{background:#fff;color:var(--azul);font-family:var(--fonte-corpo);font-size:16px;line-height:1.55;}
+[hidden]{display:none !important;}
+a{color:var(--azul);}
+.wrap{max-width:840px;margin:0 auto;padding:0 20px;}
 
-header.topo{
-  border-bottom:1px solid var(--borda);
-  padding-bottom:24px;
-  margin-bottom:28px;
-}
-header.topo .kicker{
-  display:inline-flex;align-items:center;gap:6px;
-  font-family:var(--fonte-titulo);
-  font-size:12px;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--acento);font-weight:700;
-  background:var(--superficie-2);
-  border:1px solid var(--borda);
-  border-radius:100px;padding:4px 12px;
-  margin-bottom:14px;
-}
-header.topo h1{
-  font-family:var(--fonte-titulo);
-  font-weight:800;
-  font-size:clamp(26px,4vw,34px);
-  margin:0 0 10px 0;
-  text-wrap:balance;
-  letter-spacing:-0.01em;
-}
-header.topo p.lead{
-  color:var(--tinta-suave);
-  font-size:16px;max-width:640px;margin:0;
-}
-.aviso{
-  background:var(--superficie-2);
-  border:1px solid var(--borda);
-  border-left:3px solid var(--ocre);
-  border-radius:8px;
-  padding:14px 16px;
-  font-size:14px;
-  color:var(--tinta-suave);
-  margin-top:18px;
-}
-.aviso strong{color:var(--tinta);}
-section.painel{
-  background:var(--superficie);
-  border:1px solid var(--borda);
-  border-radius:var(--raio);
-  box-shadow:var(--sombra);
-  padding:24px;
-  margin-bottom:20px;
-}
-section.painel h2{
-  font-family:var(--fonte-titulo);
-  font-weight:700;
-  font-size:15px;
-  text-transform:uppercase;
-  letter-spacing:.05em;
-  color:var(--acento);
-  margin:0 0 4px 0;
-  display:flex;align-items:center;gap:8px;
-}
-section.painel h2 .num{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:22px;height:22px;border-radius:50%;
-  background:var(--acento);color:var(--acento-contraste);
-  font-size:12px;font-weight:700;
-}
-section.painel .sub{color:var(--tinta-suave);font-size:13.5px;margin:0 0 18px 0;}
-.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
-.tab-btn{
-  border:1px solid var(--borda);
-  background:var(--superficie-2);
-  color:var(--tinta-suave);
-  padding:9px 16px;border-radius:100px;
-  font-size:14px;font-weight:600;cursor:pointer;
-  font-family:var(--fonte-titulo);
-}
-.tab-btn.ativo{
-  background:var(--dourado);color:var(--dourado-contraste);border-color:var(--dourado);font-weight:700;
-}
+/* topo */
+header.topo{background:#001133 var(--banner) right center / auto 100% no-repeat;}
+header.topo .wrap{height:240px;display:flex;align-items:center;}
+header.topo h1{font-family:var(--fonte-titulo);font-weight:600;font-size:34px;line-height:1.2;color:#fff;margin:0;padding-bottom:16px;}
+.abertura{padding:36px 0 28px;}
+.abertura p{margin:0 0 10px;max-width:680px;}
+.abertura p:last-child{margin-bottom:0;}
+.abertura .lead{font-size:18px;}
+
+/* etapas */
+section.painel{padding:32px 0;border-top:1px solid var(--linha-cor);}
+section.painel h2{font-family:var(--fonte-titulo);font-weight:700;font-size:22px;line-height:1.3;margin:0 0 8px;}
+section.painel .sub{margin:0 0 20px;max-width:680px;}
+.tabs{display:flex;gap:28px;border-top:1px solid var(--linha-cor);padding-top:24px;}
+.tab-btn{border:0;border-bottom:3px solid transparent;background:none;color:var(--azul-suave);padding:6px 0 8px;font:600 16px/1.3 var(--fonte-titulo);text-align:left;cursor:pointer;}
+.tab-btn.ativo{color:var(--azul);border-bottom-color:var(--amarelo);}
 .tabpane{display:none;}
 .tabpane.ativo{display:block;}
+.tabpane>section.painel:first-child{border-top:0;}
 
-label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px;color:var(--tinta);}
-.campo{margin-bottom:18px;}
-.ajuda{font-size:12.5px;color:var(--tinta-suave);margin-top:5px;}
-input[type=text],input[type=number],select{
-  width:100%;
-  padding:10px 12px;
-  border:1px solid var(--borda);
-  border-radius:8px;
-  background:var(--bg);
-  color:var(--tinta);
-  font-family:inherit;
-  font-size:16px;
-}
-input:focus,select:focus,button:focus,.combo-input:focus{
-  outline:2px solid var(--acento);outline-offset:1px;
-}
-.linha{display:flex;gap:14px;flex-wrap:wrap;}
-.linha>.campo{flex:1;min-width:180px;}
-.unidade-toggle{display:inline-flex;border:1px solid var(--borda);border-radius:8px;overflow:hidden;margin-left:8px;vertical-align:middle;}
-.unidade-toggle button{
-  border:none;background:var(--superficie-2);color:var(--tinta-suave);
-  padding:6px 10px;font-size:12.5px;font-family:inherit;cursor:pointer;font-weight:600;
-}
-.unidade-toggle button.ativo{background:var(--dourado);color:var(--dourado-contraste);}
-input[type=checkbox],input[type=radio]{accent-color:var(--dourado);}
+/* campos */
+label{display:block;font-weight:600;margin-bottom:6px;}
+.campo{margin-bottom:20px;}
+section.painel>.campo:last-child,#wrapQtdPublicacao,#porteCampos .campo:last-child{margin-bottom:0;}
+#wrapQtdPublicacao{margin-top:16px;}
+.campo.curto{max-width:320px;}
+.campo .minimo{max-width:160px;}
+.ajuda{font-size:14px;color:var(--azul-suave);margin:6px 0 0;}
+input[type=text],input[type=number],select{width:100%;padding:11px 12px;border:1px solid #9aa5b8;border-radius:var(--canto);background:#fff;color:var(--azul);font-family:inherit;font-size:16px;}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px;}
+.linha{display:flex;gap:0 16px;flex-wrap:wrap;}
+.linha>.campo{flex:1;min-width:200px;}
+.unidade-toggle{display:inline-flex;border:1px solid #9aa5b8;border-radius:var(--canto);overflow:hidden;margin-left:8px;vertical-align:middle;}
+.unidade-toggle button{border:0;background:#fff;color:var(--azul);padding:5px 10px;font:600 14px var(--fonte-corpo);cursor:pointer;}
+.unidade-toggle button.ativo{background:var(--azul);color:#fff;}
+input[type=checkbox],input[type=radio]{accent-color:var(--azul);width:18px;height:18px;margin:3px 0 0;flex-shrink:0;}
+.checkbox-linha,.radios label{display:flex;align-items:flex-start;gap:10px;font-weight:400;margin:0 0 10px;}
+.checkbox-linha .txt{font-weight:400;margin:0;}
+.checkbox-linha .peq{display:block;font-size:14px;color:var(--azul-suave);margin-top:2px;}
+fieldset{border:0;padding:0;margin:0 0 24px;min-width:0;}
+section.painel h2+fieldset{margin-top:20px;}
+fieldset:last-child{margin-bottom:0;}
+fieldset legend{font-family:var(--fonte-titulo);font-weight:700;font-size:16px;padding:0;margin-bottom:10px;}
+#fieldsetProrrogacao{margin-top:20px;}
+.erro-campo{color:var(--risco);font-size:14px;margin:6px 0 0;}
 
-/* combobox de atividades */
+/* busca de atividade */
 .combo{position:relative;}
-.combo-input{width:100%;padding:12px 14px;border:1px solid var(--borda);border-radius:8px;background:var(--bg);color:var(--tinta);font-family:inherit;font-size:16px;}
-.combo-lista{
-  position:absolute;left:0;right:0;top:calc(100% + 4px);
-  background:var(--superficie);
-  border:1px solid var(--borda);
-  border-radius:8px;
-  box-shadow:var(--sombra);
-  max-height:min(340px, 60vh);overflow-y:auto;-webkit-overflow-scrolling:touch;
-  z-index:20;display:none;
-}
+.combo-lista{position:absolute;left:0;right:0;top:calc(100% + 2px);background:#fff;border:1px solid #9aa5b8;border-radius:var(--canto);max-height:min(340px,60vh);overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:20;display:none;}
 .combo-lista.aberta{display:block;}
-.combo-grupo{
-  font-family:var(--fonte-titulo);font-weight:700;
-  font-size:11px;text-transform:uppercase;letter-spacing:.05em;
-  color:var(--tinta-suave);
-  padding:9px 14px 5px;
-  background:var(--superficie-2);
-  position:sticky;top:0;
-}
-.combo-item{padding:9px 14px;cursor:pointer;font-size:14.5px;display:flex;justify-content:space-between;gap:10px;}
-.combo-item .cod{color:var(--tinta-suave);font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap;}
-.combo-item:hover,.combo-item.destaque{background:var(--superficie-2);}
-.combo-vazio{padding:14px;color:var(--tinta-suave);font-size:14px;}
-
-.atividade-card{
-  background:var(--superficie-2);
-  border:1px solid var(--borda);
-  border-radius:8px;
-  padding:14px 16px;
-  margin:14px 0 20px;
-  display:flex;justify-content:space-between;gap:12px;align-items:flex-start;
-}
-.atividade-card .nome{font-family:var(--fonte-titulo);font-weight:700;font-size:15px;margin-bottom:3px;}
-.atividade-card .meta{font-size:12.5px;color:var(--tinta-suave);}
-.atividade-card .meta .cod{font-variant-numeric:tabular-nums;}
-.botao-trocar{
-  border:1px solid var(--borda);background:var(--superficie);color:var(--tinta);
-  padding:6px 12px;border-radius:100px;font-size:12.5px;font-family:var(--fonte-titulo);font-weight:600;cursor:pointer;white-space:nowrap;
-}
-
-table.faixas{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px;}
-table.faixas th,table.faixas td{
-  text-align:left;padding:7px 10px;border-bottom:1px solid var(--borda);
-}
-table.faixas th{font-family:var(--fonte-titulo);color:var(--tinta-suave);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.03em;}
-table.faixas tr.atual{background:var(--ocre-fundo);}
-table.faixas tr.atual td:first-child{border-left:3px solid var(--dourado);}
-table.faixas td.letra{font-family:var(--fonte-titulo);font-weight:800;}
-.overflow-x{overflow-x:auto;}
-
-.checkbox-linha{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;}
-.checkbox-linha input{margin-top:3px;width:16px;height:16px;flex-shrink:0;}
-.checkbox-linha .txt{font-size:14.5px;}
-.checkbox-linha .txt .peq{display:block;font-size:12.5px;color:var(--tinta-suave);margin-top:2px;}
-
-fieldset{border:1px solid var(--borda);border-radius:8px;padding:12px 14px;margin:0 0 18px 0;}
-fieldset legend{font-size:13px;font-weight:600;padding:0 6px;}
-.radios{display:flex;flex-direction:column;gap:8px;}
-.radios label{display:flex;align-items:center;gap:8px;font-weight:400;font-size:14.5px;margin:0;}
-.radios input{width:16px;height:16px;}
-
-.resultado{
-  background:var(--acento-forte);
-  color:#fff;
-  border-radius:var(--raio);
-  padding:26px;
-}
-:root:not([data-theme="light"]) .resultado{background:linear-gradient(160deg,#182b4c,#0f1f38);}
-:root[data-theme="dark"] .resultado{background:linear-gradient(160deg,#182b4c,#0f1f38);}
-.resultado h2{color:#fff;opacity:.85;}
-.resultado .total-ufrpb{font-family:var(--fonte-titulo);font-size:34px;font-weight:800;color:var(--dourado);margin:6px 0 2px;font-variant-numeric:tabular-nums;}
-.resultado .total-reais{font-size:16px;opacity:.9;margin-bottom:18px;}
-.detalhe{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;}
-.detalhe td{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.15);}
-.detalhe td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.detalhe tr.subtotal td{font-weight:700;border-bottom:none;padding-top:10px;}
-.detalhe tr.desconto td{color:#c9e8d4;}
-.estado-vazio{color:var(--tinta-suave);font-size:14.5px;padding:20px 0;text-align:center;}
-
-details.ref{border:1px solid var(--borda);border-radius:8px;margin-bottom:12px;background:var(--superficie);}
-details.ref summary{padding:14px 16px;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;}
-details.ref summary::-webkit-details-marker{display:none;}
-details.ref summary::after{content:"+";color:var(--acento);font-size:20px;font-weight:400;}
-details.ref[open] summary::after{content:"–";}
-details.ref .corpo{padding:0 16px 18px;font-size:14px;color:var(--tinta-suave);}
-details.ref .corpo table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;}
-details.ref .corpo table th,details.ref .corpo table td{padding:6px 8px;border-bottom:1px solid var(--borda);text-align:left;}
-details.ref .corpo table th{color:var(--tinta-suave);font-weight:600;}
-.chip-lab{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--borda);font-size:13.5px;}
-.chip-lab:last-child{border-bottom:none;}
-.chip-lab .preco{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--tinta-suave);white-space:nowrap;}
-.grupo-lab h4{font-family:var(--fonte-titulo);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--acento);margin:16px 0 4px;}
-
-footer.rodape{
-  margin-top:44px;
-  background:var(--marinho-marca);
-  color:#dbe3f0;
-  border-radius:var(--raio);
-  padding:18px 22px;
-  font-size:13px;
-  display:flex;flex-direction:column;gap:10px;
-}
-footer.rodape .rodape-linha{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
-footer.rodape .rodape-docs{gap:6px 10px;}
-footer.rodape .rodape-linha+.rodape-linha{padding-top:10px;border-top:1px solid rgba(255,255,255,.15);}
-footer.rodape a:link,footer.rodape a:visited{font-weight:700;color:var(--dourado);text-decoration:none;}
-footer.rodape a:hover{text-decoration:underline;}
-.badge-sugestao{
-  display:inline-block;font-size:11.5px;background:var(--ocre-fundo);color:var(--ocre);
-  border-radius:100px;padding:2px 9px;margin-left:8px;font-weight:600;vertical-align:middle;
-}
-.btn-secundario{
-  border:1px solid var(--borda);background:var(--superficie-2);color:var(--tinta);
-  padding:9px 14px;border-radius:8px;font-size:13.5px;font-family:var(--fonte-titulo);cursor:pointer;font-weight:600;
-}
-/* avisos dentro dos painéis */
-.alerta{border-radius:8px;padding:12px 14px;font-size:13.5px;margin:12px 0;border:1px solid var(--borda);border-left:3px solid var(--atencao);background:var(--atencao-fundo);color:var(--tinta);}
-.alerta.info{border-left-color:var(--acento);background:var(--superficie-2);}
-.alerta.risco{border-left-color:var(--risco);background:var(--risco-fundo);}
-.alerta.bom{border-left-color:var(--bom);background:var(--bom-fundo);}
-.alerta p{margin:0 0 6px;}
-.alerta p:last-child{margin-bottom:0;}
-.resultado .alerta{color:var(--tinta);}
+.combo-grupo{font-family:var(--fonte-titulo);font-weight:700;font-size:14px;padding:10px 12px;background:var(--cinza-claro);position:sticky;top:0;}
+.combo-item{padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.4;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--linha-cor);}
 .combo-item .nome-item{display:flex;flex-direction:column;}
-.combo-item .nome-item small{color:var(--tinta-suave);font-size:12px;}
-.combo-rodape{padding:9px 14px;font-size:12.5px;color:var(--tinta-suave);border-top:1px solid var(--borda);}
-.radios label .desc{display:block;font-size:12.5px;color:var(--tinta-suave);}
-.radios label{align-items:flex-start;}
-.radios input{margin-top:3px;flex-shrink:0;}
-.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;}
-.resultado .btn-secundario{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);}
-.resultado .resumo{font-size:13.5px;opacity:.9;margin:0 0 4px;}
-.valor-grande{font-weight:700;font-size:18px;margin:10px 0 0;}
-.selo{display:inline-block;font-size:12px;border:1px solid rgba(255,255,255,.3);border-radius:100px;padding:2px 10px;}
-.erro-campo{color:var(--risco);font-size:12.5px;margin-top:5px;}
+.combo-item small,.combo-item .cod{color:var(--azul-suave);font-size:13px;}
+.combo-item .cod{white-space:nowrap;font-variant-numeric:tabular-nums;}
+.combo-item:hover,.combo-item.destaque{background:var(--amarelo-claro);}
+.combo-vazio,.combo-rodape{padding:12px;color:var(--azul-suave);font-size:14px;}
+.atividade-card{margin:20px 0 0;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;}
+.atividade-card .nome{font-family:var(--fonte-titulo);font-weight:700;font-size:17px;line-height:1.35;margin-bottom:4px;}
+.atividade-card .meta{font-size:15px;}
+
+/* tabelas */
+.overflow-x{overflow-x:auto;}
+table.faixas,.corpo table{width:100%;border-collapse:collapse;font-size:15px;margin-top:20px;}
+table.faixas th,table.faixas td,.corpo table th,.corpo table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linha-cor);vertical-align:top;}
+table.faixas th,.corpo table th{font-weight:600;border-bottom-color:var(--azul);}
+table.faixas tr.atual{background:var(--amarelo-claro);font-weight:600;}
+table.faixas td.letra{font-weight:700;}
+table.faixas.sem-obs .obs{display:none;}
+
+/* botões */
+.btn-secundario,.botao-trocar{border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:var(--canto);padding:10px 16px;font:400 16px/1.3 var(--fonte-corpo);cursor:pointer;}
+.botao-trocar{padding:6px 14px;font-size:15px;white-space:nowrap;}
+.btn-secundario:hover,.botao-trocar:hover{background:var(--cinza-claro);}
+.acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;}
+
+/* avisos */
+.alerta{border-radius:var(--canto);padding:14px 16px;font-size:15px;margin:16px 0;background:var(--amarelo-claro);}
+.alerta.info{background:var(--cinza-claro);}
+.alerta.risco{background:var(--risco-fundo);}
+.alerta.bom{background:var(--bom-fundo);}
+.alerta p{margin:0 0 8px;}
+.alerta p:last-child{margin-bottom:0;}
+.badge-sugestao{font-weight:400;font-size:14px;color:var(--azul-suave);margin-left:6px;}
+
+/* resultado */
+section.painel.resultado{background:var(--azul);color:#fff;border:0;border-radius:var(--canto);padding:32px;margin:0 0 32px;}
+.resultado .resumo{margin:0;}
+.resultado .total-ufrpb{font-family:var(--fonte-titulo);font-size:38px;line-height:1.2;font-weight:700;color:var(--amarelo);margin:16px 0 4px;}
+.resultado .total-reais{font-size:18px;margin-bottom:20px;}
+.detalhe{width:100%;border-collapse:collapse;}
+.detalhe td{padding:9px 0;border-top:1px solid rgba(255,255,255,.22);vertical-align:top;}
+.detalhe td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:16px;}
+.detalhe tr.subtotal td{font-weight:700;}
+.resultado .alerta{color:var(--azul);}
+.resultado .alerta.info{background:none;color:#fff;padding:0;}
+.resultado .btn-secundario{background:none;color:#fff;border-color:#fff;}
+.resultado .btn-secundario:hover{background:rgba(255,255,255,.12);}
+.resultado .btn-secundario.principal{background:var(--amarelo);color:var(--azul);border-color:var(--amarelo);}
+.resultado .btn-secundario.principal:hover{background:#f7c65f;}
+#acoesStatus{margin-top:12px;}
+.valor-grande{font-family:var(--fonte-titulo);font-weight:700;font-size:20px;margin:12px 0 0;}
+#laboratorioTotal{margin-top:16px;font-weight:700;}
+
+/* blocos que abrem */
+details.ref{border-top:1px solid var(--linha-cor);}
+details.ref summary{padding:18px 0;cursor:pointer;font-family:var(--fonte-titulo);font-weight:600;font-size:16px;line-height:1.4;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+details.ref summary::-webkit-details-marker{display:none;}
+details.ref summary::after{content:"";width:9px;height:9px;margin:0 4px 4px 0;border:solid var(--azul);border-width:0 2px 2px 0;transform:rotate(45deg);flex-shrink:0;}
+details.ref[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px;}
+details.ref .corpo{padding:0 0 20px;}
+details.ref .corpo p{margin:0 0 12px;}
+section.painel details.ref{margin-top:16px;}
+section.painel details.ref summary{padding-bottom:4px;}
+section.painel details.ref .corpo{padding:8px 0 0;}
+.chip-lab{display:flex;align-items:flex-start;gap:10px;font-weight:400;padding:8px 0;margin:0;border-bottom:1px solid var(--linha-cor);font-size:15px;}
+.chip-lab .preco{margin-left:auto;white-space:nowrap;}
+.grupo-lab h4{font-family:var(--fonte-titulo);font-size:16px;margin:20px 0 4px;}
+
+/* rodapé */
+footer.rodape{background:var(--azul);color:#fff;margin-top:48px;padding:36px 0;font-size:15px;}
+footer.rodape p{margin:0 0 12px;}
+footer.rodape p:last-child{margin-bottom:0;}
+footer.rodape a{color:#fff;}
+footer.rodape h2{font-family:var(--fonte-titulo);font-size:16px;margin:0 0 8px;}
+footer.rodape ul{margin:0 0 20px;padding:0;list-style:none;}
+footer.rodape li{margin-bottom:6px;}
+
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
-@media (max-width:600px){
-  .wrap{padding:22px 14px 60px;}
-  section.painel{padding:18px;}
-  .resultado{padding:20px;}
+/* O título nunca cruza a trilha do banner: a imagem se desloca conforme a tela. */
+@media (max-width:1040px){
+  header.topo{background-position:right -140px center;}
+}
+@media (max-width:760px){
+  header.topo{background-size:auto 217px;background-position:right -166px center;}
+  header.topo .wrap{height:200px;}
+  header.topo h1{font-size:clamp(21px,7vw,28px);max-width:9.2em;padding-bottom:10px;}
+}
+@media (max-width:640px){
+  table.faixas,.corpo table{font-size:14px;}
+  table.faixas th,table.faixas td,.corpo table th,.corpo table td{padding:9px 6px;}
+  .abertura{padding:28px 0 24px;}
+  .abertura .lead{font-size:17px;}
+  section.painel{padding:28px 0;}
+  section.painel h2{font-size:20px;}
+  .tabs{gap:20px;}
+  .tab-btn{font-size:15px;}
+  section.painel.resultado{margin:0 -20px 28px;border-radius:0;padding:28px 20px;}
+  .acoes{flex-direction:column;}
+  .resultado .total-ufrpb{font-size:34px;}
 }
 @media print{
-  body{background:#fff;color:#000;font-size:12px;}
+  body{color:#000;font-size:12px;}
+  header.topo{background:none;}
+  header.topo .wrap{height:auto;}
+  header.topo h1{color:#000;font-size:20px;}
   .tabs,.combo,.botao-trocar,.acoes,#painel-adicionais,details.ref,#painel-ufrpb .ajuda,.nao-imprime{display:none !important;}
-  section.painel{box-shadow:none;border:1px solid #999;break-inside:avoid;}
-  .resultado,:root[data-theme="dark"] .resultado,:root:not([data-theme="light"]) .resultado{background:#fff !important;color:#000 !important;border:2px solid #000;}
-  .resultado h2,.resultado .total-ufrpb{color:#000 !important;}
-  .detalhe td{border-bottom-color:#ccc;}
-  .detalhe tr.desconto td{color:#000;}
-  footer.rodape{background:#fff;color:#000;border:1px solid #999;}
-  footer.rodape a:link,footer.rodape a:visited{color:#000;}
+  section.painel{padding:12px 0;break-inside:avoid;}
+  section.painel.resultado{background:#fff;color:#000;border:2px solid #000;padding:12px;margin:0;}
+  .resultado .total-ufrpb,.resultado .alerta,.resultado .alerta.info{color:#000;}
+  .detalhe td{border-top-color:#999;}
+  footer.rodape{background:#fff;color:#000;border-top:1px solid #999;padding:12px 0;margin-top:12px;}
+  footer.rodape a{color:#000;}
 }
 </style>
 </head>
@@ -367,28 +214,30 @@ window.addEventListener("error", function(e){
   var div = document.createElement("div");
   div.id = id;
   div.setAttribute("role","alert");
-  div.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#9c3b3b;color:#fff;padding:14px 16px;border-radius:8px;font-family:system-ui,sans-serif;font-size:13.5px;box-shadow:0 4px 20px rgba(0,0,0,.3);";
+  div.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#9c2f2f;color:#fff;padding:14px 16px;border-radius:4px;font-family:Arial,sans-serif;font-size:15px;";
   div.textContent = "Este simulador encontrou um erro e alguns itens podem não funcionar neste navegador. Tente recarregar a página ou abrir em outro navegador. Detalhe técnico: " + (e && e.message ? e.message : "erro desconhecido");
   document.body.appendChild(div);
 });
 </script>
-<div class="wrap">
-
 <header class="topo">
-  <span class="kicker">Paraíba · SUDEMA</span>
-  <h1>Simulador de Taxas da SUDEMA</h1>
-  <p class="lead">Estimativa dos custos de análise (taxas) previstos na Norma Administrativa NA-101, 5ª edição (SUDEMA/COPAM), para os procedimentos de licenciamento, autorização e registro conduzidos pela SUDEMA.</p>
-  <div class="aviso">
-    <strong>Uso estimativo.</strong> Esta ferramenta é independente e não substitui a análise oficial da SUDEMA. Os valores seguem o texto da NA-101 (5ª edição, versão em PDF de 13/04/2026). O enquadramento definitivo da atividade, o porte e a taxa devida são sempre definidos pela SUDEMA durante o processo.
+  <div class="wrap">
+    <h1>Simulador de taxas da Sudema</h1>
   </div>
 </header>
+
+<div class="wrap">
+
+<div class="abertura">
+  <p class="lead">Veja quanto a Sudema cobra para analisar licenças, autorizações e registros ambientais na Paraíba.</p>
+  <p>O resultado é uma estimativa, calculada pela Norma Administrativa NA-101 (5ª edição, PDF de 13/04/2026). Esta ferramenta é independente. Quem define o enquadramento, o porte e a taxa é a Sudema, durante o processo.</p>
+</div>
 
 <main>
 
   <section class="painel" id="painel-ufrpb">
-    <h2><span class="num">1</span>Valor da UFRPB</h2>
-    <p class="sub">A norma expressa todos os custos em UFRPB (Unidade Fiscal de Referência da Paraíba). A SEFAZ-PB corrige esse valor todo mês. O simulador já preenche o valor do mês atual pela tabela de portarias; se você tiver um valor mais recente, digite por cima.</p>
-    <div class="campo" style="max-width:320px;">
+    <h2>Valor da UFRPB</h2>
+    <p class="sub">A norma cobra em UFRPB (Unidade Fiscal de Referência da Paraíba), que a Sefaz-PB corrige todo mês. O campo já vem com o valor do mês. Se você tiver um mais recente, digite por cima.</p>
+    <div class="campo curto">
       <label for="ufrpbValor">Valor de 1 UFRPB (R$)</label>
       <input type="text" inputmode="decimal" id="ufrpbValor" autocomplete="off" placeholder="ex.: 74,61" aria-describedby="ufrpbAjuda">
       <p class="ajuda" id="ufrpbAjuda"></p>
@@ -404,7 +253,7 @@ window.addEventListener("error", function(e){
   <div class="tabpane ativo" id="tab-licenciamento" role="tabpanel" aria-labelledby="aba-licenciamento">
 
     <section class="painel">
-      <h2><span class="num">2</span>Atividade ou empreendimento</h2>
+      <h2>Atividade ou empreendimento</h2>
       <p class="sub">Busque pelo nome ou pelo código da atividade (Anexos C a J da NA-101). Pode digitar o código com ou sem pontos, e as palavras em qualquer ordem.</p>
       <div class="combo" id="comboAtividade">
         <label for="buscaAtividade" class="sr-only">Buscar atividade</label>
@@ -417,8 +266,8 @@ window.addEventListener("error", function(e){
     </section>
 
     <section class="painel" id="painel-porte" hidden>
-      <h2><span class="num">3</span>Porte do empreendimento</h2>
-      <p class="sub">O <strong>porte</strong> é a classificação de tamanho que a norma dá ao empreendimento (Micro, Pequeno, Médio, Grande ou Extraordinário). É o que mais pesa no valor: quanto maior o porte, maior o custo. Preencha os dados abaixo e o simulador encontra o porte sozinho.</p>
+      <h2>Porte do empreendimento</h2>
+      <p class="sub">O <strong>porte</strong> é a classificação de tamanho que a norma dá ao empreendimento (Micro, Pequeno, Médio, Grande ou Extraordinário). É o que mais pesa no valor: quanto maior o porte, maior o custo.</p>
       <p class="sub" id="porteSub"></p>
       <div id="porteCampos"></div>
       <div id="porteAviso"></div>
@@ -426,7 +275,7 @@ window.addEventListener("error", function(e){
     </section>
 
     <section class="painel" id="painel-documento" hidden>
-      <h2><span class="num">4</span>Documento pretendido</h2>
+      <h2>Documento pretendido</h2>
       <p class="sub">Escolha o tipo de licença, autorização ou registro. As opções dependem do porte encontrado (letra do Anexo B ou fórmula da atividade). Para renovar uma Licença de Instalação, escolha LI e marque a opção de renovação que aparece logo abaixo. Para renovar uma Licença de Operação, escolha LO: o valor é o mesmo de uma LO nova.</p>
       <div class="campo">
         <label for="tipoDocumento">Tipo de documento <span id="sugestaoDoc"></span></label>
@@ -434,26 +283,26 @@ window.addEventListener("error", function(e){
       </div>
       <div id="documentoAviso"></div>
 
-      <fieldset id="fieldsetProrrogacao" hidden style="margin-top:16px;">
+      <fieldset id="fieldsetProrrogacao" hidden>
         <legend>Prorrogação ou renovação de LI (Nota Explicativa 11)</legend>
         <div class="checkbox-linha">
           <input type="checkbox" id="prorrogacaoLI">
-          <label for="prorrogacaoLI" class="txt" style="margin:0;font-weight:400;">É prorrogação (a SUDEMA também chama de renovação) de uma Licença de Instalação já emitida
+          <label for="prorrogacaoLI" class="txt">É prorrogação (a Sudema também chama de renovação) de uma Licença de Instalação já emitida
             <span class="peq">Desconto de 50% sobre o valor da LI. O Manual de Licenciamento lista esse procedimento como "Renovação de Licença de Instalação".</span>
           </label>
         </div>
       </fieldset>
 
-      <details class="ref" style="margin-top:6px;">
+      <details class="ref">
         <summary>E a Licença Ambiental Especial (LAE)?</summary>
         <div class="corpo">
-          <p>A LAE foi criada pela Lei Federal nº 15.190/2025 (Lei Geral do Licenciamento Ambiental). A NA-101 cita a LAE e diz que a SUDEMA tem até 12 meses para analisá-la, mas não traz o valor da taxa. Por isso o simulador não calcula a LAE. Consulte a SUDEMA antes de protocolar.</p>
+          <p>A LAE foi criada pela Lei Federal nº 15.190/2025 (Lei Geral do Licenciamento Ambiental). A NA-101 cita a LAE e diz que a Sudema tem até 12 meses para analisá-la, mas não traz o valor da taxa. Por isso o simulador não calcula a LAE. Consulte a Sudema antes de protocolar.</p>
         </div>
       </details>
     </section>
 
     <section class="painel" id="painel-ajustes" hidden>
-      <h2><span class="num">5</span>Ajustes previstos no Anexo L</h2>
+      <h2>Ajustes previstos no Anexo L</h2>
 
       <fieldset>
         <legend>Deslocamento (item 1)</legend>
@@ -464,16 +313,16 @@ window.addEventListener("error", function(e){
         <legend>Publicação (item 3)</legend>
         <div class="checkbox-linha">
           <input type="checkbox" id="incluirPublicacao" checked>
-          <label for="incluirPublicacao" class="txt" style="margin:0;font-weight:400;">Incluir o custo de publicação (Diário Oficial, site e quadro de avisos da SUDEMA)
+          <label for="incluirPublicacao" class="txt">Incluir o custo de publicação (Diário Oficial, site e quadro de avisos da Sudema)
             <span class="peq" id="publicacaoValorTxt"></span>
           </label>
         </div>
         <div class="campo" id="wrapQtdPublicacao">
-          <div style="max-width:160px;">
+          <div class="minimo">
             <label for="qtdPublicacao">Nº de publicações</label>
             <input type="text" inputmode="numeric" id="qtdPublicacao" autocomplete="off">
           </div>
-          <p class="ajuda">Na prática, a SUDEMA costuma exigir duas publicações por processo, por isso o campo já vem com 2. Confirme a exigência do seu caso.</p>
+          <p class="ajuda">Na prática, a Sudema costuma exigir duas publicações por processo, por isso o campo já vem com 2. Confirme a exigência do seu caso.</p>
         </div>
       </fieldset>
 
@@ -481,7 +330,7 @@ window.addEventListener("error", function(e){
         <legend>Habitação de interesse social (item 6)</legend>
         <div class="checkbox-linha">
           <input type="checkbox" id="habitacaoSocial">
-          <label for="habitacaoSocial" class="txt" style="margin:0;font-weight:400;">Empreendimento habitacional de interesse social financiado por programa social de habitação do governo
+          <label for="habitacaoSocial" class="txt">Empreendimento habitacional de interesse social financiado por programa social de habitação do governo
             <span class="peq">Desconto de 50% sobre os custos de análise, em todas as fases do licenciamento.</span>
           </label>
         </div>
@@ -489,7 +338,7 @@ window.addEventListener("error", function(e){
     </section>
 
     <section class="painel resultado" id="painel-resultado" hidden aria-labelledby="tituloResultado">
-      <h2 id="tituloResultado" style="color:#fff;"><span class="num" style="background:#fff;color:var(--acento-forte);">6</span>Resultado</h2>
+      <h2 id="tituloResultado">Resultado</h2>
       <div aria-live="polite" aria-atomic="true">
         <p class="resumo" id="resumoResultado"></p>
         <div class="total-ufrpb" id="totalUfrpb"></div>
@@ -498,18 +347,18 @@ window.addEventListener("error", function(e){
       <table class="detalhe" id="tabelaDetalhe"></table>
       <div id="resultadoAvisos"></div>
       <div class="acoes">
-        <button type="button" class="btn-secundario" id="btnCopiarResumo">Copiar resumo</button>
+        <button type="button" class="btn-secundario principal" id="btnCopiarResumo">Copiar resumo</button>
         <button type="button" class="btn-secundario" id="btnCopiarLink">Copiar link desta simulação</button>
         <button type="button" class="btn-secundario" id="btnImprimir">Imprimir ou salvar em PDF</button>
       </div>
-      <p class="resumo" id="acoesStatus" aria-live="polite" style="margin-top:8px;"></p>
+      <p class="resumo" id="acoesStatus" aria-live="polite"></p>
     </section>
 
     <section class="painel" id="painel-eiarima" hidden>
       <h2>EIA/RIMA (Anexo L, item 7)</h2>
       <p class="sub">Neste porte a norma exige Estudo Prévio de Impacto Ambiental e Relatório de Impacto Ambiental (EIA/RIMA). A análise do estudo tem cobrança própria, somada à da licença.</p>
       <div class="linha">
-        <div class="campo"><label for="eiaD">Distância até a sede da SUDEMA (km)</label><input type="text" inputmode="decimal" id="eiaD" autocomplete="off"></div>
+        <div class="campo"><label for="eiaD">Distância até a sede da Sudema (km)</label><input type="text" inputmode="decimal" id="eiaD" autocomplete="off"></div>
         <div class="campo"><label for="eiaNV">Nº de veículos</label><input type="text" inputmode="numeric" id="eiaNV" value="1" autocomplete="off"></div>
       </div>
       <div class="linha">
@@ -534,12 +383,12 @@ window.addEventListener("error", function(e){
         <div id="monitoramentoExtra"></div>
         <div id="monitoramentoResultado" aria-live="polite"></div>
 
-        <details class="ref" style="margin-top:18px;">
+        <details class="ref">
           <summary>Serviços de laboratório (item 10)</summary>
           <div class="corpo">
             <p>Marque os parâmetros analisados para somar o custo estimado (valores em UFRPB).</p>
             <div id="laboratorioLista"></div>
-            <div id="laboratorioTotal" style="margin-top:10px;font-weight:700;" aria-live="polite"></div>
+            <div id="laboratorioTotal" aria-live="polite"></div>
           </div>
         </details>
       </div>
@@ -552,7 +401,7 @@ window.addEventListener("error", function(e){
     <section class="painel">
       <h2>Alteração de razão social (item 2)</h2>
       <p class="sub">Valor fixo conforme o porte do empreendimento já licenciado.</p>
-      <div class="campo" style="max-width:320px;">
+      <div class="campo curto">
         <label for="porteRazaoSocial">Porte</label>
         <select id="porteRazaoSocial"></select>
       </div>
@@ -583,8 +432,8 @@ window.addEventListener("error", function(e){
           <input type="text" inputmode="decimal" id="areaRural" autocomplete="off">
         </div>
         <div class="campo" id="wrapFamiliar">
-          <label for="agricultorFamiliar" style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:6px;">
-            <input type="checkbox" id="agricultorFamiliar" style="width:16px;height:16px;margin:0;">
+          <label for="agricultorFamiliar" class="checkbox-linha">
+            <input type="checkbox" id="agricultorFamiliar">
             Agricultor familiar (Lei nº 11.326/2006) com área abaixo de 50 ha
           </label>
         </div>
@@ -608,23 +457,20 @@ window.addEventListener("error", function(e){
 
 </main>
 
+</div>
+
 <footer class="rodape">
-  <div class="rodape-linha rodape-docs">
-    <span>Documentos oficiais da SUDEMA:</span>
-    <a href="https://sudema.pb.gov.br/institucional/copam-1/normas-administrativas/na-101-5o-edicao.pdf/view" target="_blank" rel="noopener">NA-101 (5ª edição)</a>
-    <span aria-hidden="true">·</span>
-    <a href="https://sudema.pb.gov.br/informacoes-ao-cidadao-1/manual-de-licenciamento/manual-de-licenciamento-ambiental-4a-edicao.pdf" target="_blank" rel="noopener">Manual de Licenciamento Ambiental (4ª edição)</a>
-  </div>
-  <div class="rodape-linha">
-    <span id="rodapeLegislacao"></span>
-  </div>
-  <div class="rodape-linha">
-    <span>Simulador desenvolvido por <a href="https://www.nmapas.com.br" target="_blank" rel="noopener">N Mapas</a></span>
-    <span class="selo" id="seloVersao"></span>
+  <div class="wrap">
+    <h2>Documentos oficiais da Sudema</h2>
+    <ul>
+      <li><a href="https://sudema.pb.gov.br/institucional/copam-1/normas-administrativas/na-101-5o-edicao.pdf/view" target="_blank" rel="noopener">NA-101 (5ª edição)</a></li>
+      <li><a href="https://sudema.pb.gov.br/informacoes-ao-cidadao-1/manual-de-licenciamento/manual-de-licenciamento-ambiental-4a-edicao.pdf" target="_blank" rel="noopener">Manual de Licenciamento Ambiental (4ª edição)</a></li>
+    </ul>
+    <p id="rodapeLegislacao"></p>
+    <p id="seloVersao"></p>
+    <p>Simulador desenvolvido pela <a href="https://www.nmapas.com.br" target="_blank" rel="noopener">N Mapas</a>.</p>
   </div>
 </footer>
-
-</div>
 
 <script>
 __CALCULO_JS_PLACEHOLDER__
@@ -657,14 +503,14 @@ function fmtReais(v){ return (v == null || isNaN(v)) ? "" : v.toLocaleString("pt
 function mesExtenso(chave){ var p = chave.split("-"); return MESES[parseInt(p[1], 10) - 1] + "/" + p[0]; }
 function num(id){ var el = $(id); return el ? C.parseNumeroBR(el.value) : NaN; }
 function ufrpbAtual(){ var v = num("ufrpbValor"); return isNaN(v) || v <= 0 ? null : v; }
-function emReais(v){ var u = ufrpbAtual(); return u ? " · " + fmtReais(v * u) : ""; }
+function emReais(v){ var u = ufrpbAtual(); return u ? " (" + fmtReais(v * u) + ")" : ""; }
 function alerta(tipo, html){ return "<div class='alerta " + tipo + "'>" + html + "</div>"; }
 
 /* ---------------- UFRPB automática ---------------- */
 var UF_INFO = C.ufrpbDoMes(UFRPB, new Date());
 (function iniciarUfrpb(){
   $("ufrpbValor").value = fmtNum(UF_INFO.valor);
-  var txt = "Valor de " + mesExtenso(UF_INFO.mes) + " pela portaria mensal da SEFAZ-PB.";
+  var txt = "Valor de " + mesExtenso(UF_INFO.mes) + " pela portaria mensal da Sefaz-PB.";
   if(!UF_INFO.exato) txt += " Ainda não temos o valor do mês atual, por isso usamos o último conhecido. Confira e corrija se precisar.";
   if(!UF_INFO.verificado) txt += " Este valor veio de tabelas de consulta (Debit e COAD) e ainda não foi conferido na portaria publicada.";
   txt += " Apague o campo para ver o total só em UFRPB.";
@@ -839,8 +685,8 @@ function renderAtividadeSelecionada(){
   if(a.aviso_juridico) notas += alerta("risco", "<p><strong>Atenção:</strong> " + esc(a.aviso_juridico) + "</p>");
   wrap.innerHTML = "<div class='atividade-card'>" +
     "<div><div class='nome'>" + esc(a.nome) + "</div>" +
-    "<div class='meta'>" + esc(a.grupo) + (a.subgrupo ? " · " + esc(a.subgrupo) : "") + " · <span class='cod'>" + esc(codigos) + "</span></div>" +
-    (a.obs ? "<div class='meta' style='margin-top:6px;'>Observação da norma: " + esc(a.obs) + "</div>" : "") +
+    "<div class='meta'>Grupo: " + esc(a.grupo) + "</div><div class='meta'>Código: " + esc(codigos) + "</div>" +
+    (a.obs ? "<div class='meta'>Observação da norma: " + esc(a.obs) + "</div>" : "") +
     "</div><button type='button' class='botao-trocar' id='btnTrocarAtividade'>Trocar</button></div>" + notas;
   $("btnTrocarAtividade").addEventListener("click", function(){
     estado.atividade = null;
@@ -897,14 +743,14 @@ function montarPorte(){
       "<div class='campo'><label for='faturamentoGenerico'>Faturamento anual" +
         "<span class='unidade-toggle' id='toggleFaturamento' role='group' aria-label='Unidade do faturamento'><button type='button' data-un='reais' class='ativo' aria-pressed='true'>R$</button><button type='button' data-un='ufrpb' aria-pressed='false'>UFRPB</button></span>" +
         "</label><input type='text' inputmode='decimal' autocomplete='off' id='faturamentoGenerico'>" +
-        "<p class='ajuda' id='ajudaFaturamento'>Faturamento bruto anual, em reais. O simulador converte para UFRPB com o valor da etapa 1.</p></div>" +
+        "<p class='ajuda' id='ajudaFaturamento'>Faturamento bruto anual, em reais. O simulador converte para UFRPB com o valor informado no início da página.</p></div>" +
       campoNumero("funcGenerico", "Número de funcionários", "Total de pessoas que trabalham no empreendimento, próprias ou terceirizadas.");
     var tg = $("toggleFaturamento");
     tg.querySelectorAll("button").forEach(function(btn){
       btn.addEventListener("click", function(){
         tg.querySelectorAll("button").forEach(function(b){ b.classList.toggle("ativo", b === btn); b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
         $("ajudaFaturamento").textContent = btn.dataset.un === "reais"
-          ? "Faturamento bruto anual, em reais. O simulador converte para UFRPB com o valor da etapa 1."
+          ? "Faturamento bruto anual, em reais. O simulador converte para UFRPB com o valor informado no início da página."
           : "Faturamento bruto anual já em UFRPB, como no Anexo A.";
         atualizarPorte();
       });
@@ -921,10 +767,10 @@ function avisoForaDeFaixa(a, situacao){
       return alerta("bom", "<p><strong>Abaixo do menor porte desta tabela.</strong> Nessa escala, a atividade aparece no Anexo C da NA-101 como dispensada de licenciamento (código " + esc(a.dispensa_abaixo.anexo_c) + ": " + esc(a.dispensa_abaixo.texto) + ").</p>" +
         "<p>A dispensa vale para propriedades e posses rurais regulares ou em regularização pela Lei nº 12.651/2012 (Nota Explicativa 14) e não dispensa a Autorização para Uso Alternativo do Solo nem a de Supressão de Vegetação Nativa (Nota Explicativa 15).</p>");
     }
-    return alerta("", "<p><strong>Valor abaixo da menor faixa da norma para esta atividade.</strong> Confira a unidade. Se o valor estiver certo, a norma não dá porte para esse tamanho; consulte a SUDEMA sobre a necessidade de licença.</p>");
+    return alerta("", "<p><strong>Valor abaixo da menor faixa da norma para esta atividade.</strong> Confira a unidade. Se o valor estiver certo, a norma não dá porte para esse tamanho; consulte a Sudema sobre a necessidade de licença.</p>");
   }
-  if(situacao === "acima") return alerta("", "<p><strong>Valor acima da maior faixa prevista.</strong> A norma não define porte para esse tamanho. Consulte a SUDEMA.</p>");
-  if(situacao === "lacuna") return alerta("", "<p><strong>A tabela da norma deixa um vão nesse valor.</strong> Não há como enquadrar com segurança. Consulte a SUDEMA.</p>");
+  if(situacao === "acima") return alerta("", "<p><strong>Valor acima da maior faixa prevista.</strong> A norma não define porte para esse tamanho. Consulte a Sudema.</p>");
+  if(situacao === "lacuna") return alerta("", "<p><strong>A tabela da norma deixa um vão nesse valor.</strong> Não há como enquadrar com segurança. Consulte a Sudema.</p>");
   return "";
 }
 
@@ -951,7 +797,7 @@ function atualizarPorte(){
     var emReaisFat = $("toggleFaturamento").querySelector(".ativo").dataset.un === "reais";
     if(emReaisFat && !isNaN(fat)){
       var u = ufrpbAtual();
-      if(!u) aviso += alerta("", "<p>Para converter o faturamento em UFRPB, informe o valor da UFRPB na etapa 1 ou digite o faturamento já em UFRPB.</p>");
+      if(!u) aviso += alerta("", "<p>Para converter o faturamento em UFRPB, informe o valor da UFRPB no início da página ou digite o faturamento já em UFRPB.</p>");
       fat = u ? fat / u : NaN;
     }
     if(!isNaN(area) && !isNaN(fat) && !isNaN(func)){
@@ -960,17 +806,17 @@ function atualizarPorte(){
       estado.generico = g;
       estado.faixa = a.faixas.filter(function(f){ return f.tier === g.tier; })[0] || null;
       estado.situacao = estado.faixa ? "ok" : "acima";
-      if(!estado.faixa) aviso += alerta("", "<p>A norma não prevê o porte " + TIER_LABEL[g.tier] + " para esta atividade. Consulte a SUDEMA.</p>");
+      if(!estado.faixa) aviso += alerta("", "<p>A norma não prevê o porte " + TIER_LABEL[g.tier] + " para esta atividade. Consulte a Sudema.</p>");
     }
   }
 
   var f = estado.faixa;
   if(f && estado.situacao === "ok"){
     if(f.tag === "*" && !f.formula && !f.excedente_reais){
-      aviso += alerta("", "<p>Esta faixa tem um asterisco (*) na norma sem fórmula explicada. O simulador usa a letra da faixa; confirme o valor com a SUDEMA.</p>");
+      aviso += alerta("", "<p>Esta faixa tem um asterisco (*) na norma sem fórmula explicada. O simulador usa a letra da faixa; confirme o valor com a Sudema.</p>");
     }
     if(!f.letra && !f.formula){
-      aviso += alerta("risco", "<p>A norma não indica letra nem fórmula para esta faixa, então não há como calcular o valor. Consulte a SUDEMA.</p>");
+      aviso += alerta("risco", "<p>A norma não indica letra nem fórmula para esta faixa, então não há como calcular o valor. Consulte a Sudema.</p>");
     }
     if(f.tag && ESTUDOS[f.tag]){
       aviso += alerta("info", "<p>Estudo ambiental indicado na norma para este porte: <strong>" + ESTUDOS[f.tag] + "</strong>.</p>");
@@ -1005,22 +851,23 @@ function renderFaixasTabela(){
     var base = ANEXO_A[a.tipo_criterio === "generico_II" ? "II" : "I"];
     var linhas = TIERS.map(function(t){
       var x = base[t];
-      return "<tr" + (t === atual ? " class='atual'" : "") + "><td>" + TIER_LABEL[t] + "</td><td>" + fmtFaixa(null, x.area_max).replace("porte único", "acima de " + fmtNumLivre(x.area_min)) + " m²</td><td>" +
-        (x.fat_max == null ? "acima de " + fmtNumLivre(base.GRANDE.fat_max) : "até " + fmtNumLivre(x.fat_max)) + " UFRPB</td><td>" +
-        (x.func_max == null ? "acima de " + fmtNumLivre(base.GRANDE.func_max) : "até " + fmtNumLivre(x.func_max)) + "</td><td class='letra'>" + esc(letraDoTier(a, t)) + "</td></tr>";
+      return "<tr" + (t === atual ? " class='atual'" : "") + "><td>" + TIER_LABEL[t] + "</td><td class='letra'>" + esc(letraDoTier(a, t)) + "</td><td>" + fmtFaixa(null, x.area_max).replace("porte único", "acima de " + fmtNumLivre(x.area_min)) + "</td><td>" +
+        (x.fat_max == null ? "acima de " + fmtNumLivre(base.GRANDE.fat_max) : "até " + fmtNumLivre(x.fat_max)) + "</td><td>" +
+        (x.func_max == null ? "acima de " + fmtNumLivre(base.GRANDE.func_max) : "até " + fmtNumLivre(x.func_max)) + "</td></tr>";
     }).join("");
     var g = estado.generico, expl = "";
     if(g){
-      expl = "<p class='ajuda' style='margin-top:10px;'>Pela área: <strong>" + TIER_LABEL[g.area] + "</strong> · pelo faturamento: <strong>" + TIER_LABEL[g.fat] + "</strong> · pelos funcionários: <strong>" + TIER_LABEL[g.func] + "</strong>. " +
+      expl = "<p class='ajuda'>Pela área: <strong>" + TIER_LABEL[g.area] + "</strong>. Pelo faturamento: <strong>" + TIER_LABEL[g.fat] + "</strong>. Pelos funcionários: <strong>" + TIER_LABEL[g.func] + "</strong>. " +
         (g.teveMaioria ? "Vale o porte que se repetiu." : "Os três deram portes diferentes, então vale o do meio (Nota Explicativa 10).") + "</p>";
     }
-    wrap.innerHTML = "<div class='overflow-x'><table class='faixas'><caption class='sr-only'>Critérios Base do Anexo A</caption><thead><tr><th scope='col'>Porte</th><th scope='col'>Área</th><th scope='col'>Faturamento anual</th><th scope='col'>Funcionários</th><th scope='col'>Letra</th></tr></thead><tbody>" + linhas + "</tbody></table></div>" + expl +
+    wrap.innerHTML = "<div class='overflow-x'><table class='faixas'><caption class='sr-only'>Critérios Base do Anexo A</caption><thead><tr><th scope='col'>Porte</th><th scope='col'>Letra</th><th scope='col'>Área (m²)</th><th scope='col'>Faturamento anual (UFRPB)</th><th scope='col'>Funcionários</th></tr></thead><tbody>" + linhas + "</tbody></table></div>" + expl +
       "<p class='ajuda'>Cada porte vai até o limite mostrado, inclusive. Valores entre um limite e o início do porte seguinte (por exemplo, faturamento de 7.500,50 UFRPB) ficam no porte menor.</p>";
     return;
   }
 
   var fechado = a.intervalo === "fechado_a_esquerda";
   var un = a.unidade ? C.unidadesSeparadas(a.unidade) : [];
+  var temObs = false;
   var linhas2 = a.faixas.map(function(f){
     var faixaTxt = f.faixa_dupla
       ? f.faixa_dupla.map(function(r, k){ return fmtFaixa(r[0], r[1], fechado) + (un[k] ? " (" + un[k].toLowerCase() + ")" : ""); }).join(" e ")
@@ -1032,9 +879,10 @@ function renderFaixasTabela(){
     if(f.licenca_indicada) obs.push(DOC_LABELS[f.licenca_indicada] || f.licenca_indicada);
     if(f.tag && ESTUDOS[f.tag]) obs.push(f.tag);
     if(f.tag === "*" && !f.formula && !f.excedente_reais) obs.push("asterisco sem fórmula");
-    return "<tr" + (f === estado.faixa ? " class='atual'" : "") + "><td>" + TIER_LABEL[f.tier] + "</td><td>" + esc(faixaTxt) + "</td><td class='letra'>" + letra + "</td><td>" + esc(obs.join("; ")) + "</td></tr>";
+    if(obs.length) temObs = true;
+    return "<tr" + (f === estado.faixa ? " class='atual'" : "") + "><td>" + TIER_LABEL[f.tier] + "</td><td>" + esc(faixaTxt) + "</td><td class='letra'>" + letra + "</td><td class='obs'>" + esc(obs.join("; ")) + "</td></tr>";
   }).join("");
-  wrap.innerHTML = "<div class='overflow-x'><table class='faixas'><caption class='sr-only'>Faixas de porte da atividade</caption><thead><tr><th scope='col'>Porte</th><th scope='col'>Faixa" + (a.unidade && !a.faixas[0].faixa_dupla ? " (" + esc(a.unidade.toLowerCase()) + ")" : "") + "</th><th scope='col'>Letra</th><th scope='col'>Observação</th></tr></thead><tbody>" + linhas2 + "</tbody></table></div>";
+  wrap.innerHTML = "<div class='overflow-x'><table class='faixas" + (temObs ? "" : " sem-obs") + "'><caption class='sr-only'>Faixas de porte da atividade</caption><thead><tr><th scope='col'>Porte</th><th scope='col'>" + (a.unidade && !a.faixas[0].faixa_dupla ? esc(a.unidade) : "Faixa") + "</th><th scope='col'>Letra</th><th scope='col' class='obs'>Observação</th></tr></thead><tbody>" + linhas2 + "</tbody></table></div>";
 }
 function letraDoTier(a, t){
   var f = a.faixas.filter(function(x){ return x.tier === t; })[0];
@@ -1071,9 +919,9 @@ function renderDocumento(){
   else escolha = opcoes[0];
   sel.value = escolha;
   estado.doc = escolha;
-  if(motivo && !estado.docDoUsuario) badge.innerHTML = "<span class='badge-sugestao'>" + motivo + "</span>";
+  if(motivo && !estado.docDoUsuario) badge.innerHTML = "<span class='badge-sugestao'>(" + motivo + ")</span>";
   if(indicada && opcoes.indexOf(indicada) >= 0){
-    $("documentoAviso").innerHTML = alerta("info", "<p>Neste porte a norma prevê a " + esc(DOC_LABELS[indicada]) + ". As demais opções continuam na lista caso a SUDEMA peça o rito comum.</p>");
+    $("documentoAviso").innerHTML = alerta("info", "<p>Neste porte a norma prevê a " + esc(DOC_LABELS[indicada]) + ". As demais opções continuam na lista caso a Sudema peça o rito comum.</p>");
   }
   mostrar("painel-documento", true);
   mostrar("painel-ajustes", !(a.tipo_criterio === "fixo" && a.valor_fixo === 0));
@@ -1109,7 +957,7 @@ function textoEscopo(doc){
       frases.push("Este total é só da " + DOC_LABELS[doc] + ". Em um licenciamento novo com LP, LI e LO separadas, cada licença tem a sua taxa. Nesta atividade, os valores-base das três somam " + fmtUFRPB(soma) + (ufrpbAtual() ? " (" + fmtReais(soma * ufrpbAtual()) + ")" : "") + ", sem deslocamento, publicação nem descontos.");
     }
   }
-  frases.push("A estimativa cobre só taxas da SUDEMA. Estudos ambientais, projetos e honorários técnicos ficam de fora.");
+  frases.push("A estimativa cobre só taxas da Sudema. Estudos ambientais, projetos e honorários técnicos ficam de fora.");
   return frases;
 }
 
@@ -1134,9 +982,9 @@ function calcular(){
       excedente = reais / u;
       rotuloExc = "Excedente: " + fmtNumLivre(unidades) + " ha × R$ " + fmtNum(f.excedente_reais.por_unidade) + " = " + fmtReais(reais);
     } else {
-      avisos += alerta("", "<p>Há um acréscimo de " + fmtReais(reais) + " pelo excedente de área. Informe a UFRPB na etapa 1 para somar ao total.</p>");
+      avisos += alerta("", "<p>Há um acréscimo de " + fmtReais(reais) + " pelo excedente de área. Informe a UFRPB no início da página para somar ao total.</p>");
     }
-    avisos += alerta("info", "<p>A norma fixa esse acréscimo em reais (R$ " + fmtNum(f.excedente_reais.por_unidade) + " por hectare acima de " + fmtNumLivre(f.excedente_reais.acima_de) + "), e não em UFRPB. O simulador converte pelo valor da etapa 1.</p>");
+    avisos += alerta("info", "<p>A norma fixa esse acréscimo em reais (R$ " + fmtNum(f.excedente_reais.por_unidade) + " por hectare acima de " + fmtNumLivre(f.excedente_reais.acima_de) + "), e não em UFRPB. O simulador converte pelo valor informado no início da página.</p>");
   }
 
   var isenta = a.tipo_criterio === "fixo" && a.valor_fixo === 0;
@@ -1157,12 +1005,12 @@ function calcular(){
   $("totalUfrpb").textContent = isenta ? "Isenta" : fmtUFRPB(res.total);
   var u2 = ufrpbAtual();
   $("totalReais").textContent = isenta ? "A norma não cobra custo de análise para esta atividade."
-    : u2 ? "≈ " + fmtReais(res.total * u2) + " (UFRPB de R$ " + fmtNum(u2) + ")" : "Informe o valor da UFRPB na etapa 1 para ver em reais.";
+    : u2 ? "Cerca de " + fmtReais(res.total * u2) + ", com a UFRPB a R$\u00a0" + fmtNum(u2) : "Informe o valor da UFRPB no início da página para ver em reais.";
   $("tabelaDetalhe").innerHTML = res.linhas.map(function(l){
     return "<tr class='" + (l[1] < 0 ? "desconto" : "") + "'><td>" + esc(l[0]) + "</td><td>" + fmtUFRPB(l[1]) + "</td></tr>";
   }).join("") + "<tr class='subtotal'><td>Total</td><td>" + fmtUFRPB(res.total) + "</td></tr>";
   if(f && f.tag === "EIA/RIMA") avisos += alerta("", "<p>Este porte exige EIA/RIMA. A análise do estudo é cobrada à parte: veja o cálculo logo abaixo.</p>");
-  if(a.aviso_juridico) avisos += alerta("risco", "<p>O STF derrubou a exigência de licenciamento ambiental estadual para esta atividade. Veja o aviso na etapa 2 antes de usar este valor.</p>");
+  if(a.aviso_juridico) avisos += alerta("risco", "<p>O STF derrubou a exigência de licenciamento ambiental estadual para esta atividade. Veja o aviso junto da atividade antes de usar este valor.</p>");
   if(!isenta) avisos += alerta("info", textoEscopo(doc).map(function(t){ return "<p>" + esc(t) + "</p>"; }).join(""));
   $("resultadoAvisos").innerHTML = avisos;
   mostrar("painel-resultado", true);
@@ -1179,7 +1027,7 @@ $("prorrogacaoLI").addEventListener("change", calcular);
 
 /* ---------------- copiar, link e impressão ---------------- */
 function textoResumo(){
-  var linhas = ["Simulação de taxa da SUDEMA (NA-101, 5ª edição)", $("resumoResultado").textContent,
+  var linhas = ["Simulação de taxa da Sudema (NA-101, 5ª edição)", $("resumoResultado").textContent,
     "Documento: " + (DOC_LABELS[estado.doc] || estado.doc)];
   document.querySelectorAll("#tabelaDetalhe tr").forEach(function(tr){
     var td = tr.querySelectorAll("td");
@@ -1342,7 +1190,7 @@ Object.keys(P.laboratorio).forEach(function(grupo){
   var div = document.createElement("div");
   div.className = "grupo-lab";
   div.innerHTML = "<h4>" + esc(grupo) + "</h4>" + P.laboratorio[grupo].map(function(it){
-    return "<label class='chip-lab'><input type='checkbox' data-preco='" + it[1] + "' style='width:16px;height:16px;'> " + esc(it[0]) + " <span class='preco'>" + fmtNum(it[1]) + " UFRPB</span></label>";
+    return "<label class='chip-lab'><input type='checkbox' data-preco='" + it[1] + "'> " + esc(it[0]) + " <span class='preco'>" + fmtNum(it[1]) + " UFRPB</span></label>";
   }).join("");
   labLista.appendChild(div);
 });
@@ -1378,7 +1226,7 @@ function calcularRural(){
   var html = r.isento
     ? "<p class='valor-grande'>Isento (agricultor familiar com área abaixo de " + P.rural.limite_familiar_ha + " ha)</p>"
     : "<p class='valor-grande'>" + fmtUFRPB(r.valor) + emReais(r.valor) + "</p>";
-  if(r.acima600) html += "<p class='ajuda'>Acima de 600 ha, o simulador soma o acréscimo a cada 100 ha completos. A norma não diz como tratar a fração final; confirme com a SUDEMA.</p>";
+  if(r.acima600) html += "<p class='ajuda'>Acima de 600 ha, o simulador soma o acréscimo a cada 100 ha completos. A norma não diz como tratar a fração final; confirme com a Sudema.</p>";
   out.innerHTML = html;
 }
 $("tipoRegularizacao").addEventListener("change", calcularRural);
@@ -1394,8 +1242,8 @@ function atualizarTudo(){
 /* ---------------- rodapé ---------------- */
 (function rodape(){
   var d = META.revisao_dados.split("-");
-  $("rodapeLegislacao").textContent = "Legislação citada na NA-101: " + META.legislacao.map(function(l){ return l.replace(/\s*\(.*\)$/, ""); }).join(" · ");
-  $("seloVersao").textContent = "Versão " + META.versao + " · dados revisados em " + d[2] + "/" + d[1] + "/" + d[0];
+  $("rodapeLegislacao").textContent = "Legislação citada na NA-101: " + META.legislacao.map(function(l){ return l.replace(/\s*\(.*\)$/, ""); }).join("; ") + ".";
+  $("seloVersao").textContent = "Dados revisados em " + d[2] + "/" + d[1] + "/" + d[0] + " (versão " + META.versao + ").";
 })();
 
 /* ---------------- início ---------------- */

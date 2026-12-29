@@ -8,8 +8,9 @@ O que ele faz:
   1. Lê dados/bundle.json e confere a consistência (letras, documentos,
      códigos únicos, faixas em ordem, nenhum travessão nos textos).
   2. Roda os testes de testes/ com o Node, se o Node estiver instalado.
-  3. Troca no template.html os marcadores __CALCULO_JS_PLACEHOLDER__
-     (pelo src/calculo.js) e __BUNDLE_JSON_PLACEHOLDER__ (pelos dados).
+  3. Troca no template.html os marcadores __MIDIA_CSS_PLACEHOLDER__ (fontes e
+     banner, de src/midia.css), __CALCULO_JS_PLACEHOLDER__ (src/calculo.js)
+     e __BUNDLE_JSON_PLACEHOLDER__ (dados).
 
 Edite sempre template.html (layout e textos), src/calculo.js (regras) ou
 dados/bundle.json (catálogo e tabelas, de preferência pelo
@@ -104,16 +105,19 @@ def rodar_testes():
 def gerar(d):
     tpl = (BASE / "template.html").read_text(encoding="utf-8")
     calculo = (BASE / "src" / "calculo.js").read_text(encoding="utf-8")
-    for m in ("__CALCULO_JS_PLACEHOLDER__", "__BUNDLE_JSON_PLACEHOLDER__"):
+    midia = (BASE / "src" / "midia.css").read_text(encoding="utf-8")
+    for m in ("__MIDIA_CSS_PLACEHOLDER__", "__CALCULO_JS_PLACEHOLDER__", "__BUNDLE_JSON_PLACEHOLDER__"):
         if tpl.count(m) != 1:
             raise SystemExit(f"erro: o template precisa ter exatamente um marcador {m}")
     if "</script" in calculo.lower():
         raise SystemExit("erro: src/calculo.js não pode conter </script")
     if TRAVESSAO in tpl:
         raise SystemExit("erro: template.html tem travessão")
+    if "·" in tpl:
+        raise SystemExit("erro: template.html usa ponto médio como separador")
     # "</" vira "<\/" para nenhum texto dos dados fechar o <script> por engano
     compacto = json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return tpl.replace("__CALCULO_JS_PLACEHOLDER__", calculo.strip()).replace("__BUNDLE_JSON_PLACEHOLDER__", compacto)
+    return tpl.replace("__MIDIA_CSS_PLACEHOLDER__", midia.strip()).replace("__CALCULO_JS_PLACEHOLDER__", calculo.strip()).replace("__BUNDLE_JSON_PLACEHOLDER__", compacto)
 
 
 def main():
