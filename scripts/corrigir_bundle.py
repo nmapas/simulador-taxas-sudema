@@ -23,7 +23,7 @@ TIERS = ["MICRO", "PEQUENO", "MEDIO", "GRANDE", "EXTRAORDINARIO"]
 # Metadados, UFRPB e parâmetros do Anexo L
 # --------------------------------------------------------------------------
 META = {
-    "norma": "NA-101, 5ª edição (SUDEMA/COPAM)",
+    "norma": "NA-101, 5ª edição (Sudema/Copam)",
     "norma_pdf_data": "2026-04-13",
     "norma_url": "https://sudema.pb.gov.br/institucional/copam-1/normas-administrativas/na-101-5o-edicao.pdf/view",
     "legislacao": [
@@ -32,7 +32,7 @@ META = {
         "Lei Federal nº 15.300/2025",
     ],
     "revisao_dados": "2026-12-29",
-    "versao": "2026.12.29",
+    "versao": "2026.12.29.2",
 }
 
 UFRPB = {
@@ -49,12 +49,12 @@ UFRPB = {
 
 # Aviso jurídico por grupo: a atividade continua na NA-101, mas a cobrança é controversa.
 AVISO_JURIDICO_GRUPO = {
-    "Sistema de Telecomunicações": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida.",
+    "Sistema de Telecomunicações": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a Sudema se a licença é exigida.",
 }
 
 PARAMETROS = {
     "deslocamento": [
-        {"ate_km": 50, "pct": 0, "rotulo": "Até 50 km da sede da SUDEMA (ou da regional que conduz o processo), sem acréscimo"},
+        {"ate_km": 50, "pct": 0, "rotulo": "Até 50 km da sede da Sudema (ou da regional que conduz o processo), sem acréscimo"},
         {"ate_km": 150, "pct": 0.15, "rotulo": "De 51 a 150 km, acréscimo de 15%"},
         {"ate_km": 300, "pct": 0.25, "rotulo": "De 151 a 300 km, acréscimo de 25%"},
         {"ate_km": None, "pct": 0.35, "rotulo": "Acima de 300 km, acréscimo de 35%"},
