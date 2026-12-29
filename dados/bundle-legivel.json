@@ -33419,7 +33419,8 @@
         }
       ],
       "obs": "EIA/RIMA poderá ser solicitado com a análise do caso.",
-      "doc_hint": null
+      "doc_hint": null,
+      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida."
     },
     {
       "codigo": "24.66.333",
@@ -33473,7 +33474,8 @@
         }
       ],
       "obs": "",
-      "doc_hint": null
+      "doc_hint": null,
+      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida."
     },
     {
       "codigo": "24.66.666",
@@ -33527,7 +33529,8 @@
         }
       ],
       "obs": "",
-      "doc_hint": null
+      "doc_hint": null,
+      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida."
     }
   ],
   "meta": {
@@ -33539,11 +33542,11 @@
       "Lei Federal nº 15.190/2025 (Lei Geral do Licenciamento Ambiental: LAU, LOC, LAE e prazos)",
       "Lei Federal nº 15.300/2025"
     ],
-    "revisao_dados": "2026-12-08",
-    "versao": "2026.12.08"
+    "revisao_dados": "2026-12-29",
+    "versao": "2026.12.29"
   },
   "ufrpb": {
-    "fonte": "Portarias mensais da SEFAZ-PB, conferidas em debit.com.br/tabelas/ufr-pb e coad.com.br (consulta em 08/12/2026)",
+    "fonte": "Tabela UFR-PB da SEFAZ-PB (sefaz.pb.gov.br/info/indices-e-tabelas/ufr-pb), consulta em 29/12/2026. Dezembro/2026 e janeiro/2027 conferidos na Portaria SEFAZ nº 268/2026",
     "valores": {
       "2025-12": 71.31,
       "2026-01": 71.44,
@@ -33557,11 +33560,10 @@
       "2026-09": 74.13,
       "2026-10": 74.13,
       "2026-11": 74.5,
-      "2026-12": 74.61
+      "2026-12": 74.61,
+      "2027-01": 74.88
     },
-    "nao_verificados": [
-      "2026-12"
-    ]
+    "nao_verificados": []
   },
   "parametros": {
     "deslocamento": [
