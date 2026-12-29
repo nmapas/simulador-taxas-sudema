@@ -31,19 +31,25 @@ META = {
         "Lei Federal nº 15.190/2025 (Lei Geral do Licenciamento Ambiental: LAU, LOC, LAE e prazos)",
         "Lei Federal nº 15.300/2025",
     ],
-    "revisao_dados": "2026-12-08",
-    "versao": "2026.12.08",
+    "revisao_dados": "2026-12-29",
+    "versao": "2026.12.29",
 }
 
 UFRPB = {
-    "fonte": "Portarias mensais da SEFAZ-PB, conferidas em debit.com.br/tabelas/ufr-pb e coad.com.br (consulta em 08/12/2026)",
+    "fonte": "Tabela UFR-PB da SEFAZ-PB (sefaz.pb.gov.br/info/indices-e-tabelas/ufr-pb), consulta em 29/12/2026. Dezembro/2026 e janeiro/2027 conferidos na Portaria SEFAZ nº 268/2026",
     "valores": {
         "2025-12": 71.31,
         "2026-01": 71.44, "2026-02": 71.67, "2026-03": 71.91, "2026-04": 72.41,
         "2026-05": 73.05, "2026-06": 73.54, "2026-07": 73.96, "2026-08": 74.08,
         "2026-09": 74.13, "2026-10": 74.13, "2026-11": 74.50, "2026-12": 74.61,
+        "2027-01": 74.88,
     },
-    "nao_verificados": ["2026-12"],
+    "nao_verificados": [],
+}
+
+# Aviso jurídico por grupo: a atividade continua na NA-101, mas a cobrança é controversa.
+AVISO_JURIDICO_GRUPO = {
+    "Sistema de Telecomunicações": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida.",
 }
 
 PARAMETROS = {
@@ -477,6 +483,12 @@ def corrigir(b):
     for a in cat:
         if a["tipo_criterio"] == "especifico" and len(a["faixas"]) == 1 and a["faixas"][0]["min"] is None and a["faixas"][0]["max"] is None:
             a["unidade"] = None
+
+    # Avisos jurídicos
+    for a in cat:
+        a.pop("aviso_juridico", None)
+        if a["grupo"] in AVISO_JURIDICO_GRUPO:
+            a["aviso_juridico"] = AVISO_JURIDICO_GRUPO[a["grupo"]]
 
     cat.sort(key=lambda a: (a["grupo"], a["nome"]))
     return log
