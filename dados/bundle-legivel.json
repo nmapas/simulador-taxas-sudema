@@ -33420,7 +33420,7 @@
       ],
       "obs": "EIA/RIMA poderá ser solicitado com a análise do caso.",
       "doc_hint": null,
-      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida."
+      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a Sudema se a licença é exigida."
     },
     {
       "codigo": "24.66.333",
@@ -33475,7 +33475,7 @@
       ],
       "obs": "",
       "doc_hint": null,
-      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida."
+      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a Sudema se a licença é exigida."
     },
     {
       "codigo": "24.66.666",
@@ -33530,11 +33530,11 @@
       ],
       "obs": "",
       "doc_hint": null,
-      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a SUDEMA se a licença é exigida."
+      "aviso_juridico": "Em dezembro de 2024, o STF declarou inconstitucionais as regras da Paraíba que exigem licenciamento ambiental para telecomunicações (ADI 7621). A NA-101 ainda traz esta atividade, por isso o simulador mostra o valor. Antes de protocolar ou pagar, confirme com a Sudema se a licença é exigida."
     }
   ],
   "meta": {
-    "norma": "NA-101, 5ª edição (SUDEMA/COPAM)",
+    "norma": "NA-101, 5ª edição (Sudema/Copam)",
     "norma_pdf_data": "2026-04-13",
     "norma_url": "https://sudema.pb.gov.br/institucional/copam-1/normas-administrativas/na-101-5o-edicao.pdf/view",
     "legislacao": [
@@ -33543,7 +33543,7 @@
       "Lei Federal nº 15.300/2025"
     ],
     "revisao_dados": "2026-12-29",
-    "versao": "2026.12.29"
+    "versao": "2026.12.29.2"
   },
   "ufrpb": {
     "fonte": "Tabela UFR-PB da SEFAZ-PB (sefaz.pb.gov.br/info/indices-e-tabelas/ufr-pb), consulta em 29/12/2026. Dezembro/2026 e janeiro/2027 conferidos na Portaria SEFAZ nº 268/2026",
@@ -33570,7 +33570,7 @@
       {
         "ate_km": 50,
         "pct": 0,
-        "rotulo": "Até 50 km da sede da SUDEMA (ou da regional que conduz o processo), sem acréscimo"
+        "rotulo": "Até 50 km da sede da Sudema (ou da regional que conduz o processo), sem acréscimo"
       },
       {
         "ate_km": 150,
