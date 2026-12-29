@@ -147,8 +147,9 @@ test("UFRPB do mês e do último mês conhecido", () => {
   const u = C.ufrpbDoMes(B.ufrpb, new Date(2026, 7, 15));
   assert.equal(u.valor, 74.08);
   assert.equal(u.exato, true);
-  const futuro = C.ufrpbDoMes(B.ufrpb, new Date(2027, 2, 1));
-  assert.equal(futuro.mes, "2026-12");
+  const ultimo = Object.keys(B.ufrpb.valores).sort().pop();
+  const futuro = C.ufrpbDoMes(B.ufrpb, new Date(parseInt(ultimo, 10) + 1, 11, 1));
+  assert.equal(futuro.mes, ultimo);
   assert.equal(futuro.exato, false);
 });
 
@@ -171,4 +172,17 @@ test("dados: sem códigos provisórios, sem travessão e sem duplicados", () => 
   B.catalogo.forEach((a) => (a.faixas || []).forEach((f) => {
     if (f.letra) assert.ok(B.anexoB[f.letra], a.codigo + " letra " + f.letra);
   }));
+});
+
+test("UFRPB de janeiro/2027 entra sozinha na virada do ano", () => {
+  assert.equal(C.ufrpbDoMes(B.ufrpb, new Date(2026, 11, 31)).valor, 74.61);
+  const jan = C.ufrpbDoMes(B.ufrpb, new Date(2027, 0, 1));
+  assert.equal(jan.valor, 74.88);
+  assert.ok(jan.exato && jan.verificado);
+});
+
+test("as atividades de telecomunicações, e só elas, levam o aviso da ADI 7621", () => {
+  const com = B.catalogo.filter((a) => a.aviso_juridico);
+  assert.deepEqual(com.map((a) => a.codigo).sort(), ["24.33.666", "24.66.333", "24.66.666"]);
+  com.forEach((a) => assert.match(a.aviso_juridico, /ADI 7621/));
 });
