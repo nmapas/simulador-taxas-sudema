@@ -836,6 +836,7 @@ function renderAtividadeSelecionada(){
   if(a.grupo === "Agropecuária" || /nota 02/i.test(a.obs || "")){
     notas += alerta("bom", "<p><strong>Isenção (Nota Explicativa 02):</strong> agricultores de baixa renda, da agricultura familiar, do INCRA e do PRONAF, com área de até 20 ha, não pagam os custos de análise.</p>");
   }
+  if(a.aviso_juridico) notas += alerta("risco", "<p><strong>Atenção:</strong> " + esc(a.aviso_juridico) + "</p>");
   wrap.innerHTML = "<div class='atividade-card'>" +
     "<div><div class='nome'>" + esc(a.nome) + "</div>" +
     "<div class='meta'>" + esc(a.grupo) + (a.subgrupo ? " · " + esc(a.subgrupo) : "") + " · <span class='cod'>" + esc(codigos) + "</span></div>" +
@@ -1095,6 +1096,23 @@ $("qtdPublicacao").value = P.publicacao_padrao;
 $("publicacaoValorTxt").textContent = fmtNumLivre(P.publicacao_ufrpb) + " UFRPB por publicação exigida no processo.";
 function indiceDistancia(){ var r = document.querySelector("input[name=distancia]:checked"); return r ? parseInt(r.value, 10) : 0; }
 
+/* O que o total cobre e o que fica de fora. Evita que uma taxa isolada
+   seja lida como o custo do licenciamento inteiro. */
+var FASES = ["LP", "LI", "LO"];
+function textoEscopo(doc){
+  var frases = [];
+  var prorroga = doc === "LI" && $("prorrogacaoLI").checked;
+  if(FASES.indexOf(doc) >= 0 && !prorroga){
+    var bases = FASES.map(function(k){ return C.valorBase(k, linhaB(), estado.faixa, estado.valorCriterio, P, estado.atividade); });
+    if(bases.every(function(v){ return v != null; })){
+      var soma = bases[0] + bases[1] + bases[2];
+      frases.push("Este total é só da " + DOC_LABELS[doc] + ". Em um licenciamento novo com LP, LI e LO separadas, cada licença tem a sua taxa. Nesta atividade, os valores-base das três somam " + fmtUFRPB(soma) + (ufrpbAtual() ? " (" + fmtReais(soma * ufrpbAtual()) + ")" : "") + ", sem deslocamento, publicação nem descontos.");
+    }
+  }
+  frases.push("A estimativa cobre só taxas da SUDEMA. Estudos ambientais, projetos e honorários técnicos ficam de fora.");
+  return frases;
+}
+
 /* ---------------- cálculo principal ---------------- */
 function calcular(){
   var a = estado.atividade, doc = estado.doc, f = estado.faixa;
@@ -1144,6 +1162,8 @@ function calcular(){
     return "<tr class='" + (l[1] < 0 ? "desconto" : "") + "'><td>" + esc(l[0]) + "</td><td>" + fmtUFRPB(l[1]) + "</td></tr>";
   }).join("") + "<tr class='subtotal'><td>Total</td><td>" + fmtUFRPB(res.total) + "</td></tr>";
   if(f && f.tag === "EIA/RIMA") avisos += alerta("", "<p>Este porte exige EIA/RIMA. A análise do estudo é cobrada à parte: veja o cálculo logo abaixo.</p>");
+  if(a.aviso_juridico) avisos += alerta("risco", "<p>O STF derrubou a exigência de licenciamento ambiental estadual para esta atividade. Veja o aviso na etapa 2 antes de usar este valor.</p>");
+  if(!isenta) avisos += alerta("info", textoEscopo(doc).map(function(t){ return "<p>" + esc(t) + "</p>"; }).join(""));
   $("resultadoAvisos").innerHTML = avisos;
   mostrar("painel-resultado", true);
   atualizarEia();
@@ -1166,6 +1186,8 @@ function textoResumo(){
     linhas.push(td[0].textContent + ": " + td[1].textContent);
   });
   if(ufrpbAtual() && estado.total) linhas.push("Em reais: " + fmtReais(estado.total * ufrpbAtual()) + " (UFRPB de R$ " + fmtNum(ufrpbAtual()) + ")");
+  if(estado.atividade && estado.atividade.aviso_juridico) linhas.push("Atenção: " + estado.atividade.aviso_juridico);
+  if(estado.total) textoEscopo(estado.doc).forEach(function(t){ linhas.push(t); });
   linhas.push("Estimativa independente, sem valor oficial. Link: " + location.href);
   return linhas.join("\n");
 }

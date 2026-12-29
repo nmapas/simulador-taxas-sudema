@@ -75,7 +75,7 @@ def validar(d):
             for f1, f2 in zip(simples, simples[1:]):
                 if f1.get("max") is not None and f2.get("min") is not None and f1["max"] != f2["min"]:
                     erros.append(f"{cod}: vão entre {f1['tier']} (até {f1['max']}) e {f2['tier']} (de {f2['min']})")
-        for campo in ("nome", "obs", "unidade", "grupo", "subgrupo"):
+        for campo in ("nome", "obs", "unidade", "grupo", "subgrupo", "aviso_juridico"):
             if TRAVESSAO in (a.get(campo) or ""):
                 erros.append(f"{cod}: travessão no campo {campo}")
     textos = json.dumps({k: d[k] for k in ("docLabels", "meta", "parametros")}, ensure_ascii=False)
